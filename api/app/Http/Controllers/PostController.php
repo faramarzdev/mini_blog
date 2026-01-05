@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StorePostRequest;
+use App\Http\Requests\UpdatePostRequest;
+use App\Http\Resources\PostCollection;
+use App\Http\Resources\PostResource;
+use App\Models\Post;
+use Illuminate\Http\Response;
+
+class PostController extends Controller
+{
+    public function index()
+    {
+        $posts = Post::paginate(20);
+
+        return response()->json(
+            new PostCollection($posts),
+            Response::HTTP_OK);
+    }
+
+    /**
+     * public function create()
+     * {
+     * // the form to create will be shown through frontend app
+     * }
+     */
+    public function store(StorePostRequest $request)
+    {
+        $validated = $request->validated();
+        $post = $request->user()->posts()->create($validated);
+
+        return response()->json(new PostResource($post), Response::HTTP_CREATED);
+    }
+
+    public function show(Post $post)
+    {
+        return response()->json(new PostResource($post), Response::HTTP_OK);
+    }
+
+    /**
+     * public function edit(Post $post)
+     * {
+     * // the form to edit will be shown through frontend app
+     * }
+     */
+    public function update(UpdatePostRequest $request, Post $post)
+    {
+        $this->authorize('update', $post);
+
+        $validated = $request->validated();
+        $post->update($validated);
+
+        return response()->json(new PostResource($post), Response::HTTP_OK);
+    }
+
+    public function destroy(Post $post)
+    {
+        $this->authorize('delete', $post);
+        if ($post->delete()) {
+            return response()->json(null, Response::HTTP_NO_CONTENT);
+        }
+
+        return response()->json(null, Response::HTTP_INTERNAL_SERVER_ERROR);
+    }
+}

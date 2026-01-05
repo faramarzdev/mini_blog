@@ -12,8 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->statefulApi();  // ← Add this for Sanctum SPA support
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+        //     if ($request->is('api/*')) {
+        //         return response()->json([
+        //             'message' => 'Resource not found.'
+        //         ], 404);
+        //     }
+        // });
     })->create();
