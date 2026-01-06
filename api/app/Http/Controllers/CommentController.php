@@ -2,36 +2,34 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCommentRequest;
 use App\Http\Resources\CommentCollection;
 use App\Http\Resources\CommentResource;
 use App\Models\Comment;
-use App\Http\Requests\StoreCommentRequest;
 use App\Models\Post;
 use Illuminate\Http\Response;
-
 
 class CommentController extends Controller
 {
     public function index(Post $post)
     {
         $comments = $post->comments()->with('user')->latest()->paginate(20);
+
         return response()->json(
             new CommentCollection($comments),
             Response::HTTP_OK
         );
     }
 
-
     public function store(StoreCommentRequest $request, Post $post)
     {
         $comment = request()->user()->comments()->create([
             'content' => $request->validated('content'),
-            'post_id' => $post->id
+            'post_id' => $post->id,
         ]);
 
         return response()->json(new CommentResource($comment), Response::HTTP_CREATED);
     }
-
 
     /**
      * Update the specified resource in storage.
@@ -41,11 +39,11 @@ class CommentController extends Controller
      * //
      * }
      */
-
     public function destroy(Comment $comment)
     {
         $this->authorize('delete', $comment);
         $comment->delete();
+
         return response()->json(null, Response::HTTP_NO_CONTENT);
     }
 }

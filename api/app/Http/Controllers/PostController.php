@@ -13,7 +13,7 @@ class PostController extends Controller
 {
     public function index()
     {
-        $posts = Post::paginate(20);
+        $posts = Post::with('user')->latest()->paginate(20);
 
         return response()->json(
             new PostCollection($posts),
@@ -36,7 +36,7 @@ class PostController extends Controller
 
     public function show(Post $post)
     {
-        return response()->json(new PostResource($post), Response::HTTP_OK);
+        return response()->json(new PostResource($post->load('user')), Response::HTTP_OK);
     }
 
     /**

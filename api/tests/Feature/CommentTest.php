@@ -6,7 +6,6 @@ use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Response;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -41,9 +40,9 @@ class CommentTest extends TestCase
         $perPage = env('PER_PAGE', 20);
         Comment::factory()->count($count)->create(['post_id' => $post->id]);
 
-        $response = $this->getJson(route('posts.comments.index', ['post' => $post->id,'page' => 2]));
+        $response = $this->getJson(route('posts.comments.index', ['post' => $post->id, 'page' => 2]));
         $response->assertStatus(Response::HTTP_OK)
-            ->assertJsonCount($count-$perPage, 'data')
+            ->assertJsonCount($count - $perPage, 'data')
             ->assertJsonStructure([
                 'data' => [
                     '*' => ['user', 'post_id', 'content', 'created_at'],
@@ -99,9 +98,9 @@ class CommentTest extends TestCase
             'content' => 'This comment should not be existed!',
         ];
         $response = $this->postJson(
-                route('comments.store', ['post' => $post->id]),
-                $commentData
-            );
+            route('comments.store', ['post' => $post->id]),
+            $commentData
+        );
 
         $response->assertStatus(Response::HTTP_UNAUTHORIZED);
 

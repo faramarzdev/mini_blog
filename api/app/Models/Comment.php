@@ -14,15 +14,14 @@ class Comment extends Model
         'post_id',
         'user_id',
         'content',
-        //'created_at',
-        //'updated_at'
+        // 'created_at',
+        // 'updated_at'
     ];
 
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
-
 
     public function post(): BelongsTo
     {

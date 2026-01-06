@@ -18,8 +18,8 @@ class PostResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'content' => $this->content,
-            'published_at' => $this->published_at,
-            'author' => $this->user->id,
+            'published_at' => $this->published_at?->format('Y-m-d H:i'),
+            'author' => new UserResource($this->whenLoaded('user')),
         ];
     }
 }
