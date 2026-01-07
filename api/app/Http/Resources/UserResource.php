@@ -17,6 +17,7 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'email' => $this->when($request->user()?->id === $this->id, $this->email),
         ];
     }
 }
