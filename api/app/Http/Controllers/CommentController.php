@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCommentRequest;
 use App\Http\Resources\CommentCollection;
 use App\Http\Resources\CommentResource;
+use App\Mail\CommentPostedMail;
 use App\Models\Comment;
 use App\Models\Post;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Mail;
 
 class CommentController extends Controller
 {
@@ -27,6 +29,11 @@ class CommentController extends Controller
             'content' => $request->validated('content'),
             'post_id' => $post->id,
         ]);
+
+        if (request()->user()->id !== $post->user->id){
+            $comment->load(['user', 'post.user']); //eager loading to not N+1 queries
+            Mail::to($post->user->email)->send(new CommentPostedMail($comment));
+        }
 
         return response()->json(new CommentResource($comment), Response::HTTP_CREATED);
     }
