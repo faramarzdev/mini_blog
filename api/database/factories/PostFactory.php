@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Category;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -28,6 +29,7 @@ class PostFactory extends Factory
             'user_id' => User::factory(),
             'published' => true,
             'published_at' => Carbon::now(),
+            'category_id' => Category::factory(),
         ];
     }
 }

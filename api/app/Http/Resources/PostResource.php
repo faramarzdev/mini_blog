@@ -20,6 +20,8 @@ class PostResource extends JsonResource
             'content' => $this->content,
             'published_at' => $this->published_at?->format('Y-m-d H:i'),
             'author' => new UserResource($this->whenLoaded('user')),
+            'category' => new CategoryResource($this->whenLoaded('category')),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
         ];
     }
 }

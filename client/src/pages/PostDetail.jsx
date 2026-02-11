@@ -52,10 +52,26 @@ function PostDetail() {
             <p>{post.content}</p>
 
             <hr/>
+            {post.category &&
+                <>
+                    <b>Category: </b><Link to={`/categories/${post.category.id}`}>{post.category.name}</Link>
+                    <br/>
+                </>
+            }
+
+            {post.tags.length &&
+                <>
+                    <b>Tags:</b>
+                    {post.tags.map(tag => (
+                        <span><Link to={`/tags/${tag.id}`}>{tag.name}</Link>, </span>
+                    ))}
+                </>
+            }
+            <hr/>
             <Link to="/">← Back to all posts</Link>
             <div style={{border: '1px solid #ccc', borderRadius: '20px', margin: '10px', padding: '10px'}}>
-                <PostComment comments={comments} />
-                <PostCreateComment onCommentAdded={refreshComments} />
+                <PostComment comments={comments}/>
+                <PostCreateComment onCommentAdded={refreshComments}/>
             </div>
         </div>
     );

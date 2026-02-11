@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import {useState, useEffect} from 'react';
 import api from '../config/api';
 import {Link} from "react-router-dom";
+import PostCard from "../components/PostCard.jsx";
 
 function PostList() {
     // State to store posts
@@ -32,14 +33,10 @@ function PostList() {
 
     // Render posts
     return (
-        <div>
-            <h1>Blog Posts</h1>
+        <div className="container">
+            <p className="h1 font-bold">Blog Posts</p>
             {posts.map(post => (
-                <div key={post.id} style={{ border: '1px solid #ccc', margin: '10px', padding: '10px' }}>
-                    <h2>{post.title}</h2>
-                    <p>{post.content.substring(0, 100)}...</p>
-                    <Link to={`/posts/${post.id}`}>Read more</Link>
-                </div>
+                <PostCard post={post} />
             ))}
         </div>
     );

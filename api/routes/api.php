@@ -4,14 +4,18 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
 
-    Route::apiResource('posts', PostController::class)->only([
-        'index',
-        'show',
-    ]);
+    Route::apiResource('posts', PostController::class)
+        ->only(['index', 'show']);
+    Route::apiResource('categories', CategoryController::class)
+        ->only(['index','show']);
+    Route::apiResource('tags', TagController::class)
+        ->only(['index','show']);
+
     Route::get('posts/{post}/comments', [CommentController::class, 'index'])->name('posts.comments.index');
 
     // Auth routes with strict rate limiting
@@ -24,6 +28,10 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
 
         Route::apiResource('posts', PostController::class)
+            ->except(['index', 'show']);
+        Route::apiResource('categories', CategoryController::class)
+            ->except(['index', 'show']);
+        Route::apiResource('tags', TagController::class)
             ->except(['index', 'show']);
 
         Route::middleware('throttle:comments')->group(function () {

@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Post;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Response;
@@ -12,6 +14,8 @@ use Tests\TestCase;
 class PostTest extends TestCase
 {
     use RefreshDatabase;
+
+    private static $resourceStructure = ['id', 'title', 'content', 'published_at', 'author', 'category'];
 
     #[Test]
     public function user_can_list_all_posts()
@@ -24,7 +28,7 @@ class PostTest extends TestCase
             ->assertJsonCount(3, 'data')  // Check 3 posts in 'data' key
             ->assertJsonStructure([
                 'data' => [
-                    '*' => ['id', 'title', 'content', 'published_at', 'author'],
+                    '*' => self::$resourceStructure,
                 ],
                 'meta' => ['count', 'total_page', 'current_page', 'per_page'],
             ]);
@@ -51,6 +55,32 @@ class PostTest extends TestCase
     }
 
     #[Test]
+    public function can_create_a_post_with_tags()
+    {
+        $user = User::factory()->create();
+        Tag::factory(5)->create();
+
+        $postData = [
+            'title' => 'My First Blog Post',
+            'content' => 'This is the content of my first blog post.',
+        ];
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->postJson(route('posts.store'), [
+                ...$postData,
+                'tags' => [1, 2, 4]
+
+            ]);
+
+        $response->assertStatus(Response::HTTP_CREATED)
+            ->assertJson($postData);
+
+        $postData['user_id'] = $user->id;
+        $this->assertDatabaseHas('posts', $postData);
+        $this->assertDatabaseCount('post_tag', 3);
+    }
+
+    #[Test]
     public function unauthenticated_user_cant_create_a_post()
     {
         $postData = [
@@ -72,7 +102,7 @@ class PostTest extends TestCase
         $response = $this->getJson(route('posts.show', $post->id));
 
         $response->assertStatus(Response::HTTP_OK)
-            ->assertJsonStructure(['id', 'title', 'content', 'published_at', 'author'])
+            ->assertJsonStructure(self::$resourceStructure)
             ->assertJson([
                 'id' => $post->id,
                 'title' => 'Specific Test Title',
@@ -160,7 +190,6 @@ class PostTest extends TestCase
 
         $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY);
         $response->assertJsonValidationErrors(['title']);
-
     }
 
     #[Test]
@@ -225,6 +254,146 @@ class PostTest extends TestCase
 
         $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY);
         $response->assertJsonValidationErrors(['title']);
+    }
 
+    #[Test]
+    public function authenticated_user_can_update_category()
+    {
+        $user = User::factory()->create();
+        $oldCategory = Category::factory()->create();
+        $newCategory = Category::factory()->create();
+        $post = Post::factory()->create([
+            'user_id' => $user->id,
+            'title' => 'Original Title',
+            'content' => 'Original Content',
+            'category_id' => $oldCategory->id
+        ]);
+        $this->assertDatabaseHas('posts', [
+            'id' => $post->id,
+            'category_id' => $oldCategory->id,
+        ]);
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->putJson(route('posts.update', $post->id), [
+                'title' => 'Original Title',
+                'content' => 'Original Content',
+                'category_id' => $newCategory->id,
+            ]);
+        $response->assertStatus(Response::HTTP_OK);
+
+        $this->assertDatabaseHas('posts', [
+            'id' => $post->id,
+            'category_id' => $newCategory->id,
+        ]);
+    }
+
+    #[Test]
+    public function authenticated_user_can_update_tags()
+    {
+        $user = User::factory()->create();
+        $post = Post::factory()->create([
+            'user_id' => $user->id,
+            'title' => 'Original Title',
+            'content' => 'Original Content',
+        ]);
+        Tag::factory(10)->create();
+        $post->tags()->attach([2, 3]);
+        $this->assertDatabaseHas('posts', [
+            'id' => $post->id,
+        ]);
+        $this->assertDatabaseHas('post_tag', [
+            'post_id' => $post->id,
+            'tag_id' => 2
+        ]);
+        $this->assertDatabaseHas('post_tag', [
+            'post_id' => $post->id,
+            'tag_id' => 3
+        ]);
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->putJson(route('posts.update', $post->id), [
+                'title' => 'Original Title',
+                'content' => 'Original Content',
+                'tags' => [5, 7],
+            ]);
+
+
+        $response->assertStatus(Response::HTTP_OK);
+
+        $this->assertDatabaseHas('post_tag', [
+            'post_id' => $post->id,
+            'tag_id' => 5
+        ]);
+        $this->assertDatabaseHas('post_tag', [
+            'post_id' => $post->id,
+            'tag_id' => 7
+        ]);
+    }
+
+    public function posts_stay_after_catergory_removed()
+    {
+        $category = Category::factory()->create();
+        Post::factory(5)->create([
+            'category_id' => $category->id
+        ]);
+
+        $this->assertDatabaseCount('posts', 5);
+        $this->assertDatabaseCount('categories', 1);
+        $category->delete();
+        $this->assertDatabaseEmpty('categories');
+        $this->assertDatabaseCount('posts', 5);
+    }
+
+    /*
+    Can a post be attached to tags?
+    Are invalid category IDs rejected?
+    Are duplicates prevented?
+    Are tags synced correctly?
+    Are authorization rules respected?
+     */
+    #[Test]
+    public function can_attach_tags_to_a_post()
+    {
+        $user = User::factory()->create();
+        $tags = Tag::factory(3)->create();
+        $post = Post::factory()->create(['user_id' => $user->id]);
+
+        $post->tags()->attach($tags->pluck('id')->toArray());
+        $response = $this->getjson(route('posts.show', ['post' => $post->id]));
+        $response->assertStatus(Response::HTTP_OK);
+
+        $this->assertDatabaseHas('post_tag', ['post_id' => $post->id]);
+        $this->assertDatabaseCount('post_tag', count($tags));
+    }
+
+    #[Test]
+    public function can_detach_tags_to_a_post()
+    {
+        $user = User::factory()->create();
+        $tags = Tag::factory(3)->create();
+        $post = Post::factory()->create(['user_id' => $user->id]);
+
+        $post->tags()->attach($tags->pluck('id')->toArray());
+        $post->tags()->detach($tags->pluck('id')->toArray());
+        $response = $this->getjson(route('posts.show', ['post' => $post->id]));
+        $response->assertStatus(Response::HTTP_OK);
+
+        $this->assertDatabaseEmpty('post_tag');
+    }
+
+    #[Test]
+    public function cant_attach_duplicate_tags_to_a_post()
+    {
+        $user = User::factory()->create();
+        $tags = Tag::factory()->create();
+        $post = Post::factory()->create(['user_id' => $user->id]);
+
+        $post->tags()->attach($tags->pluck('id')->toArray());
+        try {
+            $post->tags()->attach($tags->pluck('id')->toArray());
+        } catch (\Exception $e) {
+            //
+        }
+        $this->assertDatabaseCount('post_tag', 1);
     }
 }

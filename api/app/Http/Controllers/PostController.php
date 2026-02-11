@@ -13,11 +13,11 @@ class PostController extends Controller
 {
     public function index()
     {
-        $posts = Post::with('user')->latest()->paginate(20);
-
+        $posts = Post::with(['user', 'category', 'tags'])->published()->latest()->paginate(20);
         return response()->json(
             new PostCollection($posts),
-            Response::HTTP_OK);
+            Response::HTTP_OK
+        );
     }
 
     /**
@@ -30,13 +30,16 @@ class PostController extends Controller
     {
         $validated = $request->validated();
         $post = $request->user()->posts()->create($validated);
+        if (isset($validated['tags'])) {
+            $post->tags()->attach($validated['tags']);
+        }
 
         return response()->json(new PostResource($post), Response::HTTP_CREATED);
     }
 
     public function show(Post $post)
     {
-        return response()->json(new PostResource($post->load('user')), Response::HTTP_OK);
+        return response()->json(new PostResource($post->load(['user', 'category', 'tags'])), Response::HTTP_OK);
     }
 
     /**
@@ -51,6 +54,9 @@ class PostController extends Controller
 
         $validated = $request->validated();
         $post->update($validated);
+        if (isset($validated['tags'])) {
+            $post->tags()->sync($validated['tags']);
+        }
 
         return response()->json(new PostResource($post), Response::HTTP_OK);
     }
