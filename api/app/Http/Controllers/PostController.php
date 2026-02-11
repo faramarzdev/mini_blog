@@ -8,6 +8,7 @@ use App\Http\Resources\PostCollection;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
@@ -30,8 +31,17 @@ class PostController extends Controller
     {
         $validated = $request->validated();
         $post = $request->user()->posts()->create($validated);
+
         if (isset($validated['tags'])) {
             $post->tags()->attach($validated['tags']);
+        }
+
+        if ($request->hasFile('image')) {
+            $date  = date('/Y/m');
+            $path = $request->file('image')->store('posts' . $date, 'public');
+            $post->update([
+                'featured_image' => $path
+            ]);
         }
 
         return response()->json(new PostResource($post), Response::HTTP_CREATED);
@@ -56,6 +66,17 @@ class PostController extends Controller
         $post->update($validated);
         if (isset($validated['tags'])) {
             $post->tags()->sync($validated['tags']);
+        }
+
+        if ($request->hasFile('image')) {
+            if ($post->featured_image) {
+                Storage::disk('public')->delete($post->featured_image);
+            }
+            $date  = $post->created_at->format('\Y\m');
+            $path = $request->file('image')->store('posts' . $date, 'public');
+            $post->update([
+                'featured_image' => $path
+            ]);
         }
 
         return response()->json(new PostResource($post), Response::HTTP_OK);

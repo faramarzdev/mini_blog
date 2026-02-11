@@ -22,11 +22,18 @@ class StorePostRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'required|string|max:255',
-            'content' => 'required|string',
-            'category_id' => 'sometimes|nullable|integer|exists:categories,id',
-            'tags' => 'sometimes|array',
-            'tags.*' => 'exists:tags,id'
+            'title' => ['required', 'string', 'max:255'],
+            'content' => ['required', 'string'],
+            'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
+            'tags' => ['sometimes', 'array'],
+            'tags.*' => ['exists:tags,id'],
+            'image' => [
+                'sometimes',
+                'image',          // must be jpeg, png, bmp, gif, svg, webp
+                'mimes:jpeg,png,jpg,webp',
+                'max:2048',       // KB = 2MB
+                'dimensions:min_width=300,min_height=300,max_width=4000,max_height=4000'
+            ]
         ];
     }
 }

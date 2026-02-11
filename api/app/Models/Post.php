@@ -19,6 +19,7 @@ class Post extends Model
         'title',
         'slug',
         'content',
+        'featured_image',
         'published',
         'published_at'
     ];

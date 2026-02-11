@@ -8,6 +8,8 @@ use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -395,5 +397,76 @@ class PostTest extends TestCase
             //
         }
         $this->assertDatabaseCount('post_tag', 1);
+    }
+
+    #[Test]
+    public function post_creation_can_have_image()
+    {
+        $user = User::factory()->create();
+
+        Storage::fake('public');
+        $file = UploadedFile::fake()->image('post.jpg', 350, 350);
+
+        $postData = [
+            'title' => 'My First Blog Post',
+            'content' => 'This is the content of my first blog post.',
+        ];
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->postJson(route('posts.store'), [
+                ...$postData,
+                'image' => $file
+            ]);
+
+        $response->assertStatus(Response::HTTP_CREATED)
+            ->assertJson($postData);
+
+        $postData['user_id'] = $user->id;
+        $this->assertDatabaseHas('posts', $postData);
+        Storage::disk('public')->assertExists($response->json('featured_image'));
+    }
+
+    #[Test]
+    public function post_update_can_change_image()
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+
+
+        $post = Post::factory()->create([
+            'user_id' => $user->id,
+            'title' => 'My First Blog Post',
+            'content' => 'This is the content of my first blog post.',
+        ]);
+
+        $oldFile = UploadedFile::fake()->image('post.jpg', 350, 350);
+        $oldPath = $oldFile->store('posts', 'public');
+        $post->update(['featured_image' => $oldPath]);
+
+        Storage::disk('public')->assertExists($oldPath);
+
+        $newFile = UploadedFile::fake()->image('post.jpg', 350, 350);
+        $updated_post = [
+            'title' => 'New Title',
+            'content' => 'New Content',
+            'image' => $newFile
+        ];
+        $response = $this->actingAs($user, 'sanctum')
+            ->putJson(route('posts.update', $post->id), $updated_post);
+
+
+        $response->assertStatus(Response::HTTP_OK);
+
+        Storage::disk('public')->assertMissing($oldPath);
+
+        $newPath = $response->json('featured_image');
+        Storage::disk('public')->assertExists($newPath);
+
+        $this->assertDatabaseHas('posts', [
+            'id' => $post->id,
+            'title' => 'New Title',
+            'featured_image' => $newPath
+        ]);
     }
 }
