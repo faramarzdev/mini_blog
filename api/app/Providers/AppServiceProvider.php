@@ -26,18 +26,18 @@ class AppServiceProvider extends ServiceProvider
         // Rate limit for login/register attempts
         RateLimiter::for('auth', function (Request $request) {
             return Limit::perMinute(5)  // Only 5 attempts per minute
-            ->by($request->ip())     // Per IP address
-            ->response(function () {
-                return response()->json([
-                    'message' => 'Too many login attempts. Please try again later.'
-                ], 429);
-            });
+                ->by($request->ip())     // Per IP address
+                ->response(function () {
+                    return response()->json([
+                        'message' => 'Too many login attempts. Please try again later.',
+                    ], 429);
+                });
         });
 
         // Rate limit for comment creation
         RateLimiter::for('comments', function (Request $request) {
             return Limit::perHour(10)  // 10 comments per hour
-            ->by($request->user()?->id ?? $request->ip());  // Per user or IP
+                ->by($request->user()?->id ?? $request->ip());  // Per user or IP
         });
     }
 }

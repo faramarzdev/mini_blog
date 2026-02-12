@@ -27,7 +27,7 @@ class StoreTagRequest extends FormRequest
                 'nullable',
                 'regex:/^[a-z0-9-]+$/',
                 'max:100',
-                'unique:tags,slug'
+                'unique:tags,slug',
             ],
         ];
     }

@@ -70,7 +70,7 @@ class PostTest extends TestCase
         $response = $this->actingAs($user, 'sanctum')
             ->postJson(route('posts.store'), [
                 ...$postData,
-                'tags' => [1, 2, 4]
+                'tags' => [1, 2, 4],
 
             ]);
 
@@ -268,7 +268,7 @@ class PostTest extends TestCase
             'user_id' => $user->id,
             'title' => 'Original Title',
             'content' => 'Original Content',
-            'category_id' => $oldCategory->id
+            'category_id' => $oldCategory->id,
         ]);
         $this->assertDatabaseHas('posts', [
             'id' => $post->id,
@@ -305,11 +305,11 @@ class PostTest extends TestCase
         ]);
         $this->assertDatabaseHas('post_tag', [
             'post_id' => $post->id,
-            'tag_id' => 2
+            'tag_id' => 2,
         ]);
         $this->assertDatabaseHas('post_tag', [
             'post_id' => $post->id,
-            'tag_id' => 3
+            'tag_id' => 3,
         ]);
 
         $response = $this->actingAs($user, 'sanctum')
@@ -319,24 +319,24 @@ class PostTest extends TestCase
                 'tags' => [5, 7],
             ]);
 
-
         $response->assertStatus(Response::HTTP_OK);
 
         $this->assertDatabaseHas('post_tag', [
             'post_id' => $post->id,
-            'tag_id' => 5
+            'tag_id' => 5,
         ]);
         $this->assertDatabaseHas('post_tag', [
             'post_id' => $post->id,
-            'tag_id' => 7
+            'tag_id' => 7,
         ]);
     }
 
-    public function posts_stay_after_catergory_removed()
+    #[Test]
+    public function posts_stay_after_category_removed()
     {
         $category = Category::factory()->create();
         Post::factory(5)->create([
-            'category_id' => $category->id
+            'category_id' => $category->id,
         ]);
 
         $this->assertDatabaseCount('posts', 5);
@@ -415,7 +415,7 @@ class PostTest extends TestCase
         $response = $this->actingAs($user, 'sanctum')
             ->postJson(route('posts.store'), [
                 ...$postData,
-                'image' => $file
+                'image' => $file,
             ]);
 
         $response->assertStatus(Response::HTTP_CREATED)
@@ -433,7 +433,6 @@ class PostTest extends TestCase
 
         $user = User::factory()->create();
 
-
         $post = Post::factory()->create([
             'user_id' => $user->id,
             'title' => 'My First Blog Post',
@@ -450,11 +449,10 @@ class PostTest extends TestCase
         $updated_post = [
             'title' => 'New Title',
             'content' => 'New Content',
-            'image' => $newFile
+            'image' => $newFile,
         ];
         $response = $this->actingAs($user, 'sanctum')
             ->putJson(route('posts.update', $post->id), $updated_post);
-
 
         $response->assertStatus(Response::HTTP_OK);
 
@@ -466,7 +464,7 @@ class PostTest extends TestCase
         $this->assertDatabaseHas('posts', [
             'id' => $post->id,
             'title' => 'New Title',
-            'featured_image' => $newPath
+            'featured_image' => $newPath,
         ]);
     }
 }

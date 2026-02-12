@@ -15,6 +15,7 @@ class PostController extends Controller
     public function index()
     {
         $posts = Post::with(['user', 'category', 'tags'])->published()->latest()->paginate(20);
+
         return response()->json(
             new PostCollection($posts),
             Response::HTTP_OK
@@ -37,10 +38,10 @@ class PostController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $date  = date('/Y/m');
-            $path = $request->file('image')->store('posts' . $date, 'public');
+            $date = date('/Y/m');
+            $path = $request->file('image')->store('posts'.$date, 'public');
             $post->update([
-                'featured_image' => $path
+                'featured_image' => $path,
             ]);
         }
 
@@ -72,10 +73,10 @@ class PostController extends Controller
             if ($post->featured_image) {
                 Storage::disk('public')->delete($post->featured_image);
             }
-            $date  = $post->created_at->format('\Y\m');
-            $path = $request->file('image')->store('posts' . $date, 'public');
+            $date = $post->created_at->format('\Y\m');
+            $path = $request->file('image')->store('posts'.$date, 'public');
             $post->update([
-                'featured_image' => $path
+                'featured_image' => $path,
             ]);
         }
 

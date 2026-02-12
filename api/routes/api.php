@@ -12,9 +12,9 @@ Route::prefix('v1')->group(function () {
     Route::apiResource('posts', PostController::class)
         ->only(['index', 'show']);
     Route::apiResource('categories', CategoryController::class)
-        ->only(['index','show']);
+        ->only(['index', 'show']);
     Route::apiResource('tags', TagController::class)
-        ->only(['index','show']);
+        ->only(['index', 'show']);
 
     Route::get('posts/{post}/comments', [CommentController::class, 'index'])->name('posts.comments.index');
 
@@ -23,7 +23,6 @@ Route::prefix('v1')->group(function () {
         Route::post('register', [AuthController::class, 'register'])->name('register');
         Route::post('login', [AuthController::class, 'login'])->name('login');
     });
-
 
     Route::middleware('auth:sanctum')->group(function () {
 

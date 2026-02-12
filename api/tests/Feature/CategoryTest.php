@@ -6,7 +6,6 @@ use App\Models\Category;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Response;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -28,7 +27,7 @@ class CategoryTest extends TestCase
             ->assertJsonCount(7, 'data')
             ->assertJsonStructure([
                 'data' => ['*' => self::$resourceStructure],
-                'meta' => ['count', 'total_page', 'current_page', 'per_page']
+                'meta' => ['count', 'total_page', 'current_page', 'per_page'],
             ]);
     }
 
@@ -38,7 +37,7 @@ class CategoryTest extends TestCase
         $user = User::factory()->create();
         $category = [
             'name' => 'Technology',
-            'description' => 'Technology Description'
+            'description' => 'Technology Description',
         ];
 
         $response = $this->actingAs($user, 'sanctum')->postJson(route('categories.store'), $category);
@@ -70,17 +69,17 @@ class CategoryTest extends TestCase
     {
         $category = Category::factory()->create([
             'name' => 'Technology Category',
-            'description' => 'Technology category description'
+            'description' => 'Technology category description',
         ]);
         Post::factory(5)->create([
             'published' => true,
-            'category_id' => $category->id
+            'category_id' => $category->id,
         ]);
 
         $response = $this->getJson(route('categories.show', ['category' => $category->id]));
         $response->assertStatus(Response::HTTP_OK)
             ->assertJsonCount(5, 'data');
-            //->assertJsonStructure(self::$resourceStructure);
+        // ->assertJsonStructure(self::$resourceStructure);
     }
 
     #[Test]
@@ -91,13 +90,13 @@ class CategoryTest extends TestCase
 
         $category = Category::factory()->create([
             'name' => 'Original Test',
-            'description' => 'Original Test Description'
+            'description' => 'Original Test Description',
         ]);
 
         $response = $this->actingAs($user, 'sanctum')
             ->putJson(route('categories.update', ['category' => $category->id]), [
                 'name' => 'Updated Test',
-                'description' => 'Updated Test Description'
+                'description' => 'Updated Test Description',
             ]);
 
         $response->assertStatus(Response::HTTP_OK);
@@ -105,7 +104,7 @@ class CategoryTest extends TestCase
         $this->assertDatabaseHas('categories', [
             'id' => $category->id,
             'name' => 'Updated Test',
-            'description' => 'Updated Test Description'
+            'description' => 'Updated Test Description',
         ]);
     }
 
@@ -147,7 +146,7 @@ class CategoryTest extends TestCase
         $response->assertStatus(Response::HTTP_NO_CONTENT);
 
         $this->assertDatabaseMissing('categories', [
-            'id' => $category->id
+            'id' => $category->id,
         ]);
     }
 

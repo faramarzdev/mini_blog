@@ -30,8 +30,8 @@ class CommentController extends Controller
             'post_id' => $post->id,
         ]);
 
-        if (request()->user()->id !== $post->user->id){
-            $comment->load(['user', 'post.user']); //eager loading to not N+1 queries
+        if (request()->user()->id !== $post->user->id) {
+            $comment->load(['user', 'post.user']); // eager loading to not N+1 queries
             Mail::to($post->user->email)->send(new CommentPostedMail($comment));
         }
 

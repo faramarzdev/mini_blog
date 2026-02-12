@@ -16,17 +16,16 @@ class Tag extends Model
         'name',
         'slug',
     ];
+
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
 
-
     public function posts(): BelongsToMany
     {
         return $this->belongsToMany(Post::class);
     }
-
 
     protected static function boot()
     {
@@ -38,6 +37,4 @@ class Tag extends Model
             }
         });
     }
-
-
 }

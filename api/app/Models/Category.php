@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -16,7 +15,7 @@ class Category extends Model
         'name',
         'slug',
         'description',
-        'parent_id'
+        'parent_id',
     ];
 
     protected $casts = [
@@ -29,7 +28,6 @@ class Category extends Model
         return $this->hasMany(Post::class);
     }
 
-
     protected static function boot()
     {
         parent::boot();
@@ -40,6 +38,4 @@ class Category extends Model
             }
         });
     }
-
-
 }

@@ -6,7 +6,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateCategoryRequest extends FormRequest
 {
-
     public function authorize(): bool
     {
         return true;
@@ -25,7 +24,7 @@ class UpdateCategoryRequest extends FormRequest
                 'nullable',
                 'regex:/^[a-z0-9-]+$/',
                 'max:100',
-                'unique:categories,slug'
+                'unique:categories,slug',
             ],
             'description' => 'string|max:500',
 

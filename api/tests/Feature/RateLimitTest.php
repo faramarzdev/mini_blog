@@ -39,8 +39,8 @@ class RateLimitTest extends TestCase
         for ($i = 1; $i <= 11; $i++) {
             $response = $this->actingAs($user, 'sanctum')
                 ->postJson(route('comments.store', ['post' => $post->id]), [
-                    'content' => 'Test comment number ' . $i,
-                    ]);
+                    'content' => 'Test comment number '.$i,
+                ]);
 
             if ($i <= 10) {
                 // First 10 comments should succeed

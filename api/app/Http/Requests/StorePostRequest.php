@@ -32,8 +32,8 @@ class StorePostRequest extends FormRequest
                 'image',          // must be jpeg, png, bmp, gif, svg, webp
                 'mimes:jpeg,png,jpg,webp',
                 'max:2048',       // KB = 2MB
-                'dimensions:min_width=300,min_height=300,max_width=4000,max_height=4000'
-            ]
+                'dimensions:min_width=300,min_height=300,max_width=4000,max_height=4000',
+            ],
         ];
     }
 }

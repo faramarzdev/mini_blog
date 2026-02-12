@@ -21,7 +21,7 @@ class Post extends Model
         'content',
         'featured_image',
         'published',
-        'published_at'
+        'published_at',
     ];
 
     protected $casts = [
@@ -36,6 +36,7 @@ class Post extends Model
     {
         return $this->belongsTo(User::class);
     }
+
     public function comments(): hasMany
     {
         return $this->hasMany(Comment::class);
@@ -55,7 +56,6 @@ class Post extends Model
     {
         $query->where('published', true);
     }
-
 
     protected static function boot()
     {

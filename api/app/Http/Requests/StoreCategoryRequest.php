@@ -27,7 +27,7 @@ class StoreCategoryRequest extends FormRequest
                 'nullable',
                 'regex:/^[a-z0-9-]+$/',
                 'max:100',
-                'unique:categories,slug'
+                'unique:categories,slug',
             ],
             'description' => 'string|max:500',
         ];

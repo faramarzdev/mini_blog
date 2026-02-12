@@ -16,8 +16,7 @@ class WelcomeEmail extends Mailable implements ShouldQueue
 
     public function __construct(
         public User $user
-    ) {
-    }
+    ) {}
 
     public function envelope(): Envelope
     {
@@ -26,13 +25,12 @@ class WelcomeEmail extends Mailable implements ShouldQueue
         );
     }
 
-
     public function content(): Content
     {
         return new Content(
             markdown: 'emails.welcome',
             with: [
-                'user' => $this->user
+                'user' => $this->user,
             ]
         );
     }

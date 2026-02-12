@@ -1,11 +1,9 @@
 <?php
 
-
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Response;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -27,7 +25,7 @@ class TagTest extends TestCase
             ->assertJsonCount(7, 'data')
             ->assertJsonStructure([
                 'data' => ['*' => self::$resource_structure],
-                'meta' => ['count', 'total_page', 'current_page', 'per_page']
+                'meta' => ['count', 'total_page', 'current_page', 'per_page'],
             ]);
     }
 
@@ -47,7 +45,6 @@ class TagTest extends TestCase
         $this->assertDatabaseHas('tags', $tag);
     }
 
-
     #[Test]
     public function user_can_view_single_tag()
     {
@@ -62,7 +59,7 @@ class TagTest extends TestCase
         $response = $this->getJson(route('tags.show', ['tag' => $tag->id]));
         $response->assertStatus(Response::HTTP_OK)
             ->assertJsonCount(5, 'data');
-            //->assertJsonStructure(self::$resource_structure);
+        // ->assertJsonStructure(self::$resource_structure);
     }
 
     #[Test]
@@ -88,7 +85,6 @@ class TagTest extends TestCase
         ]);
     }
 
-
     #[Test]
     public function user_with_permission_can_delete_tag()
     {
@@ -102,8 +98,7 @@ class TagTest extends TestCase
         $response->assertStatus(Response::HTTP_NO_CONTENT);
 
         $this->assertDatabaseMissing('tags', [
-            'id' => $tag->id
+            'id' => $tag->id,
         ]);
     }
-
 }

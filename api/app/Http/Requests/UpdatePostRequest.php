@@ -33,8 +33,8 @@ class UpdatePostRequest extends FormRequest
                 'image',
                 'mimes:jpeg,png,jpg,webp',
                 'max:2048',
-                'dimensions:min_width=300,min_height=300,max_width=4000,max_height=4000'
-            ]
+                'dimensions:min_width=300,min_height=300,max_width=4000,max_height=4000',
+            ],
         ];
     }
 }

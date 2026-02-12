@@ -16,9 +16,7 @@ class CommentPostedMail extends Mailable implements ShouldQueue
 
     public function __construct(
         public Comment $comment
-    )
-    {
-    }
+    ) {}
 
     public function envelope(): Envelope
     {
@@ -32,11 +30,10 @@ class CommentPostedMail extends Mailable implements ShouldQueue
         return new Content(
             markdown: 'emails.comment-posted',
             with: [
-                'comment' => $this->comment
+                'comment' => $this->comment,
             ]
         );
     }
-
 
     public function attachments(): array
     {
