@@ -20,12 +20,12 @@ class Post extends Model
         'slug',
         'content',
         'featured_image',
-        'published',
+        'is_published',
         'published_at',
     ];
 
     protected $casts = [
-        'published' => 'boolean',
+        'is_published' => 'boolean',
         'published_at' => 'datetime',
     ];
 
@@ -54,7 +54,7 @@ class Post extends Model
 
     public function scopePublished($query)
     {
-        $query->where('published', true);
+        $query->where('is_published', true);
     }
 
     protected static function boot()

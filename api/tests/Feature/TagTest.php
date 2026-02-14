@@ -25,7 +25,7 @@ class TagTest extends TestCase
             ->assertJsonCount(7, 'data')
             ->assertJsonStructure([
                 'data' => ['*' => self::$resource_structure],
-                'meta' => ['count', 'total_page', 'current_page', 'per_page'],
+                'meta' => ['total', 'total_page', 'current_page', 'next_page', 'prev_page', 'per_page', 'from', 'to', 'has_more'],
             ]);
     }
 
@@ -51,15 +51,29 @@ class TagTest extends TestCase
         $tag = Tag::factory()->create([
             'name' => 'Specific Test',
         ]);
-        $posts = Post::factory(5)->create();
+
+        $response = $this->getJson(route('tags.show', ['tag' => $tag->id]));
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonStructure(self::$resource_structure)
+            ->assertJson([
+                'name' => 'Specific Test',
+            ]);
+    }
+
+    #[Test]
+    public function user_can_view_a_tag_posts()
+    {
+        $tag = Tag::factory()->create();
+        $posts = Post::factory(5)->create([
+            'is_published' => true,
+        ]);
         foreach ($posts as $post) {
             $post->tags()->attach($tag->id);
         }
 
-        $response = $this->getJson(route('tags.show', ['tag' => $tag->id]));
+        $response = $this->getJson(route('tags.posts', ['tag' => $tag->id]));
         $response->assertStatus(Response::HTTP_OK)
             ->assertJsonCount(5, 'data');
-        // ->assertJsonStructure(self::$resource_structure);
     }
 
     #[Test]

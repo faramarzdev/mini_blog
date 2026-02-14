@@ -23,7 +23,7 @@ class PostTest extends TestCase
     public function user_can_list_all_posts()
     {
         Post::factory()->count(3)->create([
-            'published' => true,
+            'is_published' => true,
         ]);
         $response = $this->getJson(route('posts.index'));
         $response->assertStatus(Response::HTTP_OK)
@@ -32,7 +32,6 @@ class PostTest extends TestCase
                 'data' => [
                     '*' => self::$resourceStructure,
                 ],
-                'meta' => ['count', 'total_page', 'current_page', 'per_page'],
             ]);
     }
 

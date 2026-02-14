@@ -27,7 +27,7 @@ class CategoryTest extends TestCase
             ->assertJsonCount(7, 'data')
             ->assertJsonStructure([
                 'data' => ['*' => self::$resourceStructure],
-                'meta' => ['count', 'total_page', 'current_page', 'per_page'],
+                'meta' => ['total', 'total_page', 'current_page', 'next_page', 'prev_page', 'per_page', 'from', 'to', 'has_more'],
             ]);
     }
 
@@ -71,15 +71,31 @@ class CategoryTest extends TestCase
             'name' => 'Technology Category',
             'description' => 'Technology category description',
         ]);
-        Post::factory(5)->create([
-            'published' => true,
-            'category_id' => $category->id,
-        ]);
 
         $response = $this->getJson(route('categories.show', ['category' => $category->id]));
         $response->assertStatus(Response::HTTP_OK)
-            ->assertJsonCount(5, 'data');
-        // ->assertJsonStructure(self::$resourceStructure);
+            ->assertJsonStructure(self::$resourceStructure);
+    }
+
+    #[Test]
+    public function user_can_view_a_category_posts()
+    {
+        $category = Category::factory()->create([
+            'name' => 'Technology Category',
+            'description' => 'Technology category description',
+        ]);
+        Post::factory(5)->create([
+            'is_published' => true,
+            'category_id' => $category->id,
+        ]);
+
+        $response = $this->getJson(route('categories.posts', ['category' => $category->id]));
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(5, 'data')
+            ->assertJsonStructure([
+                'meta' => ['total', 'total_page', 'current_page', 'next_page', 'prev_page', 'per_page', 'from', 'to', 'has_more'],
+            ]);
+        ;
     }
 
     #[Test]

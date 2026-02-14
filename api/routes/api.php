@@ -9,39 +9,39 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
 
-    Route::apiResource('posts', PostController::class)
-        ->only(['index', 'show']);
-    Route::apiResource('categories', CategoryController::class)
-        ->only(['index', 'show']);
-    Route::apiResource('tags', TagController::class)
-        ->only(['index', 'show']);
-
-    Route::get('posts/{post}/comments', [CommentController::class, 'index'])->name('posts.comments.index');
-
     // Auth routes with strict rate limiting
     Route::middleware('throttle:auth')->group(function () {
         Route::post('register', [AuthController::class, 'register'])->name('register');
         Route::post('login', [AuthController::class, 'login'])->name('login');
     });
 
+    // posts
+    Route::apiResource('posts', PostController::class)->only(['index', 'show']);
+    Route::get('posts/{post}/comments', [CommentController::class, 'index'])->name('posts.comments');
+
+    // categories
+    Route::apiResource('categories', CategoryController::class)->only(['index', 'show']);
+    Route::get('categories/{category}/posts', [CategoryController::class, 'posts'])->name('categories.posts');
+
+    // tags
+    Route::apiResource('tags', TagController::class)->only(['index', 'show']);
+    Route::get('tags/{tag}/posts', [TagController::class, 'posts'])->name('tags.posts');
+
+
     Route::middleware('auth:sanctum')->group(function () {
-
-        Route::apiResource('posts', PostController::class)
-            ->except(['index', 'show']);
-        Route::apiResource('categories', CategoryController::class)
-            ->except(['index', 'show']);
-        Route::apiResource('tags', TagController::class)
-            ->except(['index', 'show']);
-
+        // Auth
+        Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+        Route::get('me', [AuthController::class, 'me'])->name('me');
+        // Auth routes with strict rate limiting
         Route::middleware('throttle:comments')->group(function () {
             Route::post('posts/{post}/comments', [CommentController::class, 'store'])->name('comments.store');
             Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
         });
 
-        Route::post('logout', [AuthController::class, 'logout'])->name('logout');
-        Route::get('me', [AuthController::class, 'me'])->name('me');
 
-        // Route::get('users/{user}/comments', [CommentController::class, 'destroy'])->name('users.comments');
+        Route::apiResource('posts', PostController::class)->except(['index', 'show']);
+        Route::apiResource('categories', CategoryController::class)->except(['index', 'show']);
+        Route::apiResource('tags', TagController::class)->except(['index', 'show']);
 
     });
 });

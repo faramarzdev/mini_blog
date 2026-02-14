@@ -33,6 +33,11 @@ class TagController extends Controller
 
     public function show(Tag $tag)
     {
+        return response()->json(new TagResource($tag), Response::HTTP_OK);
+    }
+
+    public function posts(Tag $tag)
+    {
         $posts = $tag->posts()->with(['user', 'category', 'tags'])->latest()->paginate(20);
 
         return response()->json(new PostCollection($posts), Response::HTTP_OK);

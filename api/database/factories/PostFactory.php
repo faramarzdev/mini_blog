@@ -27,7 +27,7 @@ class PostFactory extends Factory
             'slug' => Str::slug($title),
             'content' => fake()->text(),
             'user_id' => User::factory(),
-            'published' => true,
+            'is_published' => fake()->boolean(70),
             'published_at' => Carbon::now(),
             'category_id' => Category::factory(),
         ];

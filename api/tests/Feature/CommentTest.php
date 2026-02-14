@@ -21,14 +21,14 @@ class CommentTest extends TestCase
         $count = 5;
         Comment::factory()->count($count)->create(['post_id' => $post->id]);
 
-        $response = $this->getJson(route('posts.comments.index', ['post' => $post->id]));
+        $response = $this->getJson(route('posts.comments', ['post' => $post->id]));
         $response->assertStatus(Response::HTTP_OK)
             ->assertJsonCount($count, 'data')
             ->assertJsonStructure([
                 'data' => [
                     '*' => ['user', 'post_id', 'content', 'created_at'],
                 ],
-                'meta' => ['count', 'total_page', 'current_page', 'per_page'],
+                'meta' => ['total', 'total_page', 'current_page', 'next_page', 'prev_page', 'per_page', 'from', 'to', 'has_more'],
             ]);
     }
 
@@ -40,14 +40,14 @@ class CommentTest extends TestCase
         $perPage = env('PER_PAGE', 20);
         Comment::factory()->count($count)->create(['post_id' => $post->id]);
 
-        $response = $this->getJson(route('posts.comments.index', ['post' => $post->id, 'page' => 2]));
+        $response = $this->getJson(route('posts.comments', ['post' => $post->id, 'page' => 2]));
         $response->assertStatus(Response::HTTP_OK)
             ->assertJsonCount($count - $perPage, 'data')
             ->assertJsonStructure([
                 'data' => [
                     '*' => ['user', 'post_id', 'content', 'created_at'],
                 ],
-                'meta' => ['count', 'total_page', 'current_page', 'per_page'],
+                'meta' => ['total', 'total_page', 'current_page', 'next_page', 'prev_page', 'per_page', 'from', 'to', 'has_more'],
             ]);
     }
 

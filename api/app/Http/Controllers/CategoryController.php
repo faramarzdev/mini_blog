@@ -34,6 +34,14 @@ class CategoryController extends Controller
 
     public function show(Category $category)
     {
+        return response()->json(
+            new CategoryResource($category),
+            Response::HTTP_OK
+        );
+    }
+
+    public function posts(Category $category)
+    {
         $posts = Post::with(['user', 'category', 'tags'])->where('category_id', $category->id)->latest()->paginate(20);
 
         return response()->json(

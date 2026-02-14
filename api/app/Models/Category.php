@@ -25,7 +25,9 @@ class Category extends Model
 
     public function posts(): HasMany
     {
-        return $this->hasMany(Post::class);
+        return $this->hasMany(Post::class)
+            ->where('is_published', true)
+            ->orderBy('published_at', 'desc');
     }
 
     protected static function boot()

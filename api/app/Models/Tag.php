@@ -24,7 +24,9 @@ class Tag extends Model
 
     public function posts(): BelongsToMany
     {
-        return $this->belongsToMany(Post::class);
+        return $this->belongsToMany(Post::class)
+            ->where('is_published', true)
+            ->orderBy('published_at', 'desc');
     }
 
     protected static function boot()
