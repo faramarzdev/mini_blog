@@ -1,78 +1,90 @@
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import {AuthProvider, useAuth} from '../context/AuthContext';
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import useFormErrors from "../hooks/useFormErrors";
+import FormInput from "../components/FormInput";
+import Button from "../components/Button";
+import AuthBox from "../components/AuthBox";
+import LoadingSpinner from "../components/LoadingSpinner";
 
-function Login() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
+export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-    const { login } = useAuth();
-    const navigate = useNavigate();
+  const { errors, addError, handleErrors, clearErrors, getError } =
+    useFormErrors();
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError('');
-        setLoading(true);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    clearErrors();
+    setLoading(true);
 
-        try {
-            await login({email, password});
-            navigate('/');
-        } catch (err) {
-            setError(err.response?.data?.message || 'Login failed');
-        } finally {
-            setLoading(false);
-        }
-    };
+    try {
+      await login({ email, password });
+      navigate("/");
+    } catch (err) {
+      handleErrors(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    return (
-        <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px', border: '1px solid #ccc' }}>
-            <h2>Login</h2>
-
-            {error && (
-                <div style={{ color: 'red', marginBottom: '10px' }}>
-                    {error}
-                </div>
-            )}
-
-            <form onSubmit={handleSubmit}>
-                <div style={{ marginBottom: '15px' }}>
-                    <label>Email:</label>
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                        style={{ width: '100%', padding: '8px' }}
-                    />
-                </div>
-
-                <div style={{ marginBottom: '15px' }}>
-                    <label>Password:</label>
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        style={{ width: '100%', padding: '8px' }}
-                    />
-                </div>
-
-                <button
-                    type="submit"
-                    disabled={loading}
-                    style={{ width: '100%', padding: '10px', cursor: loading ? 'not-allowed' : 'pointer' }}
-                >
-                    {loading ? 'Logging in...' : 'Login'}
-                </button>
-            </form>
-
-            <p style={{ marginTop: '15px' }}>
-                Don't have an account? <Link to="/register">Register here</Link>
-            </p>
+  return (
+    <AuthBox title="Login">
+      {/* General errors (rate limit, server error) */}
+      {getError("general") && (
+        <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg mb-4">
+          {getError("general")}
         </div>
-    );
-}
+      )}
 
-export default Login;
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <FormInput
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={getError("email")}
+          required
+        />
+        <FormInput
+          label="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={getError("password")}
+          required
+        />
+
+        <Button
+          type="submit"
+          disabled={loading}
+          children={
+            loading ? (
+              <>
+                <LoadingSpinner />
+                <span>Logging in...</span>
+              </>
+            ) : (
+              "Login"
+            )
+          }
+          className={"flex items-center justify-center gap-2"}
+        />
+      </form>
+
+      <p className="text-center text-sm text-gray-600 dark:text-gray-400 mt-6">
+        Don't have an account?{" "}
+        <Link
+          to="/register"
+          className="text-indigo-600 hover:text-indigo-800 font-medium"
+        >
+          Register here
+        </Link>
+      </p>
+    </AuthBox>
+  );
+}

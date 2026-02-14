@@ -1,41 +1,48 @@
-import { useState, useEffect } from 'react';
-import api from '../config/api';
-import {Link} from "react-router-dom";
+import { useState, useEffect } from "react";
+import api from "../config/api";
+import { Link } from "react-router-dom";
+import Pagination from "../components/Pagination";
 
 function TagList() {
-    const [tags, setTags] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+  const [tags, setTags] = useState([]);
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-    useEffect(() => {
-        const fetchTags = async () => {
-            try {
-                const response = await api.get('/tags');
-                setTags(response.data.data);
-                setLoading(false);
-            } catch (err) {
-                setError(err.message);
-                setLoading(false);
-            }
-        };
+  useEffect(() => {
+    const fetchTags = async () => {
+      try {
+        const response = await api.get(`/tags/?page=${page}`);
+        setTags(response.data.data);
+        setMeta(response.data.meta);
+        setLoading(false);
+      } catch (err) {
+        setError(err.message);
+        setLoading(false);
+      }
+    };
 
-        fetchTags();
-    }, []);
+    fetchTags();
+  }, [page]);
 
-    if (loading) return <div>Loading tags...</div>;
+  if (loading) return <div>Loading tags...</div>;
 
-    if (error) return <div>Error: {error}</div>;
+  if (error) return <div>Error: {error}</div>;
 
-    return (
-        <div className="container">
-            <p className="h1 font-bold">Blog Tags</p>
-            {tags.map(tag => (
-                <div key={tag.id} className="border my-3 p-4 rounded">
-                    <Link to={`/tags/${tag.id}`} className="h-2">{tag.name}</Link>
-                </div>
-            ))}
+  return (
+    <div className="container">
+      <p className="h1 font-bold">Blog Tags</p>
+      {tags.map((tag) => (
+        <div className="border my-3 p-4 rounded" key={tag.id}>
+          <Link to={`/tags/${tag.id}`} className="font-bold text-xl">
+            {tag.name}
+          </Link>
         </div>
-    );
+      ))}
+      <Pagination meta={meta} onPageChange={setPage} loading={loading} />
+    </div>
+  );
 }
 
 export default TagList;

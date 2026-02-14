@@ -5,6 +5,7 @@ import PostList from "./pages/PostList";
 import PostDetail from "./pages/PostDetail";
 import CategoryList from "./pages/CategoryList.jsx";
 import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
 import CategoryPosts from "./pages/CategoryPosts.jsx";
 import TagList from "./pages/TagList.jsx";
 import TagPosts from "./pages/TagPosts.jsx";
@@ -13,7 +14,7 @@ function App() {
   return (
     <BrowserRouter>
       <Navbar />
-      <div className="App">
+      <div className="App container mx-auto my-10">
         <Routes>
           <Route path="/posts/" element={<PostList />} />
           <Route path="/posts/:id" element={<PostDetail />} />
@@ -22,6 +23,7 @@ function App() {
           <Route path="/tags/" element={<TagList />} />
           <Route path="/tags/:id" element={<TagPosts />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
         </Routes>
       </div>
     </BrowserRouter>

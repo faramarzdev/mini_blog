@@ -1,45 +1,52 @@
-import {useState, useEffect} from 'react';
-import api from '../config/api';
-import {Link} from "react-router-dom";
+import { useState, useEffect } from "react";
+import api from "../config/api";
 import PostCard from "../components/PostCard.jsx";
+import Pagination from "../components/Pagination.jsx";
+import PostsLoading from "../components/PostsLoading.jsx";
+import ErrorBox from "../components/ErrorBox.jsx";
+import { useSearchParams } from "react-router-dom";
 
 function PostList() {
-    // State to store posts
-    const [posts, setPosts] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const pageFromUrl = parseInt(searchParams.get("page") || "1", 10);
+  const [posts, setPosts] = useState([]);
+  const [meta, setMeta] = useState(null);
+  const [page, setPage] = useState(pageFromUrl);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-    // Fetch posts when component loads
-    useEffect(() => {
-        const fetchPosts = async () => {
-            try {
-                const response = await api.get('/posts');
-                setPosts(response.data.data);
-                setLoading(false);
-            } catch (err) {
-                setError(err.message);
-                setLoading(false);
-            }
-        };
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        const response = await api.get(`/posts?page=${page}`);
+        setPosts(response.data.data);
+        setMeta(response.data.meta);
+        setLoading(false);
+      } catch (err) {
+        setError(err.message);
+        setLoading(false);
+      }
+    };
+    fetchPosts();
+    setSearchParams({ page }); // Update URL with current page
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [page, searchParams]);
 
-        fetchPosts();
-    }, []); // Empty array means "run once when component mounts"
+  if (loading) return <PostsLoading />;
+  if (error) return <ErrorBox message={error} />;
 
-    // Render loading state
-    if (loading) return <div>Loading posts...</div>;
+  return (
+    <div className="container">
+      <h2 className="text-2xl font-extrabold">Blog Posts</h2>
+      {!posts || posts.length < 1 ? (
+        <ErrorBox message="No post found!" />
+      ) : (
+        posts.map((post) => <PostCard post={post} key={post.id} />)
+      )}
 
-    // Render error state
-    if (error) return <div>Error: {error}</div>;
-
-    // Render posts
-    return (
-        <div className="container">
-            <p className="h1 font-bold">Blog Posts</p>
-            {posts.map(post => (
-                <PostCard post={post} />
-            ))}
-        </div>
-    );
+      <Pagination meta={meta} onPageChange={setPage} loading={loading} />
+    </div>
+  );
 }
 
 export default PostList;

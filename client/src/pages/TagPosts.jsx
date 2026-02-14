@@ -1,42 +1,56 @@
-import {useState, useEffect} from 'react';
-import {useParams} from 'react-router-dom';
-import api from '../config/api';
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import api from "../config/api";
 import PostCard from "../components/PostCard.jsx";
-
+import ErrorBox from "../components/ErrorBox.jsx";
+import PostsLoading from "../components/PostsLoading.jsx";
+import Pagination from "../components/Pagination.jsx";
 
 function TagPosts() {
-    const {id} = useParams();
+  const { id } = useParams();
+  const [tag, setTag] = useState([]);
+  const [meta, setMeta] = useState(null);
+  const [page, setPage] = useState(1);
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-    const [posts, setPosts] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        const response = await api.get(`/tags/${id}/posts?page=${page}`);
+        setPosts(response.data.data);
+        setMeta(response.data.meta);
+        const tagResponse = await api.get(`/tags/${id}`);
+        setTag(tagResponse.data);
+        setLoading(false);
+      } catch (err) {
+        setError(err.message);
+        setLoading(false);
+      }
+    };
 
-    useEffect(() => {
-        const fetchPosts = async () => {
-            try {
-                const response = await api.get(`/tags/${id}`);
-                setPosts(response.data.data);
-                setLoading(false);
-            } catch (err) {
-                setError(err.message);
-                setLoading(false);
-            }
-        };
+    fetchPosts();
+  }, [id]);
 
-        fetchPosts();
-    }, [id]); // Empty array means "run once when component mounts"
+  if (loading) return <PostsLoading />;
+  if (error) return <ErrorBox message={error.message} />;
 
-
-    if (loading) return <div>Loading...</div>;
-    if (posts.length < 1) return <div>Tag has no post!</div>;
-    if (error) return <div>Error: {error.message}</div>;
-    return (
+  return (
+    <>
+      <h2 className="text-xl">Posts for "{tag.name}"</h2>
+      {!posts || posts.length < 1 ? (
+        <ErrorBox message="No post for this tag!" />
+      ) : (
         <>
-            {posts.map(post => (
-                <PostCard key={post.id} post={post} />
-            ))}
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} />
+          ))}
+          <Pagination meta={meta} onPageChange={setPage} loading={loading} />
         </>
-    );
+      )}
+    </>
+  );
 }
 
 export default TagPosts;
