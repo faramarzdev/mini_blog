@@ -8,13 +8,20 @@ use App\Http\Resources\PostCollection;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
 use Illuminate\Http\Response;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $posts = Post::with(['user', 'category', 'tags'])->published()->latest()->paginate(20);
+        $posts = Post::with(['user', 'category', 'tags'])
+            ->published()
+            ->latest()
+            ->searchFor($request->search)
+            ->filterByCategory($request->category_id)
+            ->filterByTag($request->tag_id)
+            ->paginate(20);
 
         return response()->json(
             new PostCollection($posts),

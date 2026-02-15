@@ -57,6 +57,33 @@ class Post extends Model
         $query->where('is_published', true);
     }
 
+    public function scopeSearchFor($query, $keyword)
+    {
+        if ($keyword){
+            $query->where(function ($query) use ($keyword) {
+            $query->where('title', 'LIKE', '%'.$keyword.'%')
+                ->orWhere('content', 'LIKE', '%'.$keyword.'%');
+        });
+        }
+        return $query;
+    }
+
+    public function scopeFilterByCategory($query, $categoryId)
+    {
+        if ($categoryId && is_numeric($categoryId)) {
+            $query->where('category_id', $categoryId);
+        }
+        return $query;
+    }
+
+    public function scopeFilterByTag($query, $tagId)
+    {
+        if ($tagId && is_numeric($tagId)) {
+            $query->whereHas('tags', fn($q) => $q->where('tags.id', $tagId));
+        }
+        return $query;
+    }
+
     protected static function boot()
     {
         parent::boot();

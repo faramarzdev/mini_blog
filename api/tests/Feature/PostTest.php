@@ -466,4 +466,185 @@ class PostTest extends TestCase
             'featured_image' => $newPath,
         ]);
     }
+
+    #[Test]
+    public function can_search_posts_by_title()
+    {
+        $posts = [
+            [
+                'title' => 'My First Blog Post',
+                'content' => 'This is the content of my first blog post.',
+            ],
+            [
+                'title' => 'My Second Blog Post',
+                'content' => 'This is the content of my second blog post.',
+            ],
+            [
+                'title' => 'My Third Blog Post',
+                'content' => 'This is the content of my third blog post.',
+            ],
+            [
+                'title' => 'Specific Title',
+                'content' => 'This is the specific content.',
+            ]
+        ];
+        foreach ($posts as $post) {
+            Post::factory()->create([...$post, 'is_published' => true]);
+        }
+        $this->assertDatabaseCount('posts', count($posts));
+
+        $response = $this->getJson(route('posts.index').'/?search=title');
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(1, 'data')
+            ->assertJson([
+                'data' => [
+                    [
+                        'title' => 'Specific Title',
+                        'content' => 'This is the specific content.',
+                    ]
+                ]
+            ]);
+        $response = $this->getJson(route('posts.index').'/?search=blog');
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(3, 'data');
+    }
+
+    #[Test]
+    public function can_search_posts_by_content()
+    {
+        $posts = [
+            [
+                'title' => 'My First',
+                'content' => 'This is the body of my first blog post.',
+            ],
+            [
+                'title' => 'My Second',
+                'content' => 'This is the body of my second blog post.',
+            ],
+            [
+                'title' => 'My Third',
+                'content' => 'This is the body of my third blog post.',
+            ],
+            [
+                'title' => 'Forth Title',
+                'content' => 'This is the specific content.',
+            ]
+        ];
+        foreach ($posts as $post) {
+            Post::factory()->create([...$post, 'is_published' => true]);
+        }
+        $this->assertDatabaseCount('posts', count($posts));
+
+        $response = $this->getJson(route('posts.index').'/?search=specific content');
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(1, 'data')
+            ->assertJson([
+                'data' => [
+                    [
+                        'title' => 'Forth Title',
+                        'content' => 'This is the specific content.',
+                    ]
+                ]
+            ]);
+        $response = $this->getJson(route('posts.index').'/?search=blog');
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(3, 'data');
+
+    }
+
+    #[Test]
+    public function can_filter_posts_by_category()
+    {
+        $category1 = Category::factory()->create();
+        $category2 = Category::factory()->create();
+
+        // Create 3 posts for category1, 2 for category2
+        Post::factory()->count(3)->create([
+            'is_published' => true,
+            'category_id' => $category1->id
+        ]);
+        Post::factory()->count(2)->create([
+            'is_published' => true,
+            'category_id' => $category2->id
+        ]);
+
+        // Filter by category1 - should get 3 posts
+        $response = $this->getJson(route('posts.index')."?category_id={$category1->id}");
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(3, 'data')
+            ->assertJson([
+                'data' => [
+                    ['category' => ['id' => $category1->id]]
+                ]
+            ]);
+
+        // Filter by category2 - should get 2 posts
+        $response = $this->getJson(route('posts.index')."?category_id={$category2->id}");
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(2, 'data');
+    }
+
+    #[Test]
+    public function can_filter_posts_by_tag()
+    {
+        $tag1 = Tag::factory()->create();
+        $tag2 = Tag::factory()->create();
+
+        // Create 3 posts for tag1
+        $posts1 = Post::factory()->count(3)->create(['is_published' => true]);
+        $posts1->each(fn($post) => $post->tags()->attach($tag1->id));
+
+        // Create 2 posts for tag2
+        $posts2 = Post::factory()->count(2)->create(['is_published' => true]);
+        $posts2->each(fn($post) => $post->tags()->attach($tag2->id));
+
+        // Filter by tag1 - should get 3 posts
+        $response = $this->getJson(route('posts.index')."?tag_id={$tag1->id}");
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(3, 'data');
+
+        // Filter by tag2 - should get 2 posts
+        $response = $this->getJson(route('posts.index')."?tag_id={$tag2->id}");
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(2, 'data');
+    }
+
+    #[Test]
+    public function can_combine_search_and_filters()
+    {
+        $category = Category::factory()->create();
+        $tag = Tag::factory()->create();
+
+        // Post that matches everything
+        $matchingPost = Post::factory()->create([
+            'is_published' => true,
+            'title' => 'Laravel Tutorial',
+            'category_id' => $category->id,
+        ]);
+        $matchingPost->tags()->attach($tag->id);
+
+        // Post with right category but wrong title
+        Post::factory()->create([
+            'is_published' => true,
+            'title' => 'Something Else',
+            'category_id' => $category->id,
+        ]);
+
+        // Post with right title but wrong category
+        Post::factory()->create([
+            'is_published' => true,
+            'title' => 'Laravel Tips',
+        ]);
+
+        // Only $matchingPost should be returned!
+        $response = $this->getJson(
+            route('posts.index')."?search=laravel&category_id={$category->id}&tag_id={$tag->id}"
+        );
+
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(1, 'data')
+            ->assertJson([
+                'data' => [['id' => $matchingPost->id]]
+            ]);
+    }
 }
