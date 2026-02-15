@@ -1,4 +1,5 @@
 import React from "react";
+import PostCommentSingle from "./PostCommentSingle";
 
 function PostComment({ comments }) {
   return (
@@ -6,14 +7,10 @@ function PostComment({ comments }) {
       <h3 className="text-2xl font-extrabold text-black dark:text-white">
         Comments
       </h3>
-      {comments > 0 ? (
+      <hr />
+      {comments && comments.length > 0 ? (
         comments.map((comment) => (
-          <div key={comment.id}>
-            <p style={{ fontSize: "9px" }}>
-              {comment.user.name} - {comment.created_at}
-            </p>
-            <p>{comment.content}</p>
-          </div>
+          <PostCommentSingle key={comment.id} comment={comment} />
         ))
       ) : (
         <p>No comments found.</p>

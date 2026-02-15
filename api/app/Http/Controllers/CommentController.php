@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCommentRequest;
+use App\Http\Requests\UpdateCommentRequest;
 use App\Http\Resources\CommentCollection;
 use App\Http\Resources\CommentResource;
 use App\Mail\CommentPostedMail;
@@ -38,14 +39,14 @@ class CommentController extends Controller
         return response()->json(new CommentResource($comment), Response::HTTP_CREATED);
     }
 
-    /**
-     * Update the specified resource in storage.
-     * todo: maybe should implement editing comments !!
-     * public function update(UpdateCommentRequest $request, Comment $comment)
-     * {
-     * //
-     * }
-     */
+
+    public function update(UpdateCommentRequest $request, Comment $comment)
+    {
+        $this->authorize('update', $comment);
+        $comment->update($request->validated());
+        return response()->json(new CommentResource($comment), Response::HTTP_OK);
+    }
+
     public function destroy(Comment $comment)
     {
         $this->authorize('delete', $comment);

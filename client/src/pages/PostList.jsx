@@ -30,7 +30,7 @@ function PostList() {
     fetchPosts();
     setSearchParams({ page }); // Update URL with current page
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [page, searchParams]);
+  }, [page]);
 
   if (loading) return <PostsLoading />;
   if (error) return <ErrorBox message={error} />;

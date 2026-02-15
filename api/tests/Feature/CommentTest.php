@@ -74,6 +74,58 @@ class CommentTest extends TestCase
     }
 
     #[Test]
+    public function authenticated_user_can_update_their_comment()
+    {
+        $post = Post::factory()->create();
+        $user = User::factory()->create();
+        $comment = Comment::factory()->create([
+            'post_id' => $post->id,
+            'user_id' => $user->id,
+            'content' => 'This is the ORIGINAL comment.',
+        ]);
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->putJson(
+                route('comments.update', ['comment' => $comment->id]),
+                [
+                    'content' => 'This is the UPDATE comment.',
+                ]
+            );
+
+        $response->assertStatus(Response::HTTP_OK);
+
+        $this->assertDatabaseHas('comments', [
+            'content' => 'This is the UPDATE comment.',
+        ]);
+    }
+
+    #[Test]
+    public function user_cannot_update_another_users_comment()
+    {
+        $user = User::factory()->create();
+        $comment = Comment::factory()->create([
+            'content' => 'This is the ORIGINAL comment.',
+        ]);
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->putJson(
+                route('comments.update', ['comment' => $comment->id]),
+                [
+                    'content' => 'This is the UPDATE comment.',
+                ]
+            );
+
+        $response->assertStatus(Response::HTTP_FORBIDDEN);
+
+        $this->assertDatabaseHas('comments', [
+            'content' => 'This is the ORIGINAL comment.',
+        ]);
+        $this->assertDatabaseMissing('comments', [
+            'content' => 'This is the UPDATE comment.',
+        ]);
+    }
+
+    #[Test]
     public function authenticated_user_cant_comment_empty_content()
     {
         $post = Post::factory()->create();
