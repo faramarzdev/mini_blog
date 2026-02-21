@@ -16,15 +16,16 @@ class BaseCollection extends ResourceCollection
     {
         return [
             'data' => $this->collection,
-            'meta' => $this->paginationMeta()
+            'meta' => $this->paginationMeta(),
         ];
     }
 
     protected function paginationMeta()
     {
-        if (!$this->resource instanceof \Illuminate\Pagination\LengthAwarePaginator) {
+        if (! $this->resource instanceof \Illuminate\Pagination\LengthAwarePaginator) {
             return null;
         }
+
         return [
             'total' => $this->total(),
 
@@ -38,7 +39,7 @@ class BaseCollection extends ResourceCollection
             'from' => $this->firstItem(),
             'to' => $this->lastItem(),
 
-            'has_more' => $this->currentPage() < $this->lastPage()
+            'has_more' => $this->currentPage() < $this->lastPage(),
         ];
     }
 }

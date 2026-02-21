@@ -10,20 +10,27 @@ use App\Http\Resources\PostCollection;
 use App\Models\Category;
 use App\Models\Post;
 use Illuminate\Http\Response;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::latest()->paginate(20);
+        $perPage = 20;
+        if($request->has('per_page')) {
+            $requestedPerPage = $request->input('per_page');
+            if($requestedPerPage < 200 && $requestedPerPage >= 3) {
+                $perPage = $requestedPerPage;
+            }
+        }
+        $categories = Category::latest()->paginate($perPage);
 
         return response()->json(new CategoryCollection($categories), Response::HTTP_OK);
     }
 
     public function store(StoreCategoryRequest $request)
     {
-        //  Todo: check permission
-        //      $this->authorize('create', $request);
+        $this->authorize('create', Category::class);
         $validated = $request->validated();
         $category = Category::create(
             $validated
@@ -50,22 +57,16 @@ class CategoryController extends Controller
 
     public function update(UpdateCategoryRequest $request, Category $category)
     {
-        //  Todo: check permission
-        //      $this->authorize('update', $request);
+        $this->authorize('update', $category);
         $validated = $request->validated();
-        $category->update([
-            'name' => $validated['name'],
-            'slug' => $validated['slug'] ?? '',
-            'description' => $validated['description'],
-        ]);
+        $category->update($validated);
 
         return response()->json(new CategoryResource($category), Response::HTTP_OK);
     }
 
     public function destroy(Category $category)
     {
-        //  Todo: check permission
-        //      $this->authorize('destroy', $request);
+        $this->authorize('delete', $category);
         $category->delete();
 
         return response()->json(null, Response::HTTP_NO_CONTENT);

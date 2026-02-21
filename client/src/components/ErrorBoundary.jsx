@@ -35,7 +35,7 @@ class ErrorBoundary extends Component {
             </p>
             <button
               onClick={() => this.setState({ hasError: false, error: null })}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg transition-colors"
+              className="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2 rounded-lg transition-colors"
             >
               Try Again
             </button>

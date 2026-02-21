@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import api from "../config/api";
 import { Link } from "react-router-dom";
 import Pagination from "../components/Pagination";
+import Card from "../components/card";
 
 function TagList() {
   const [tags, setTags] = useState([]);
@@ -34,11 +35,11 @@ function TagList() {
     <div className="container">
       <p className="h1 font-bold">Blog Tags</p>
       {tags.map((tag) => (
-        <div className="border my-3 p-4 rounded" key={tag.id}>
+        <Card className="border my-3 p-4 rounded" key={tag.id}>
           <Link to={`/tags/${tag.id}`} className="font-bold text-xl">
             {tag.name}
           </Link>
-        </div>
+        </Card>
       ))}
       <Pagination meta={meta} onPageChange={setPage} loading={loading} />
     </div>

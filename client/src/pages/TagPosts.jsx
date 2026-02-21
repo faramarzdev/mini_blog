@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import api from "../config/api";
 import PostCard from "../components/PostCard.jsx";
-import ErrorBox from "../components/ErrorBox.jsx";
+import AlertDanger from "../components/AlertDanger.jsx";
 import PostsLoading from "../components/PostsLoading.jsx";
 import Pagination from "../components/Pagination.jsx";
 
@@ -34,13 +34,13 @@ function TagPosts() {
   }, [id]);
 
   if (loading) return <PostsLoading />;
-  if (error) return <ErrorBox message={error.message} />;
+  if (error) return <AlertDanger message={error.message} />;
 
   return (
     <>
       <h2 className="text-xl">Posts for "{tag.name}"</h2>
       {!posts || posts.length < 1 ? (
-        <ErrorBox message="No post for this tag!" />
+        <AlertDanger message="No post for this tag!" />
       ) : (
         <>
           {posts.map((post) => (

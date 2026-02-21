@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();  // Add Sanctum SPA support
 
         $middleware->throttleApi();  // Add API rate limiting Default: 60 requests/minute
+
+        $middleware->alias([
+            'role' => \App\Http\Middleware\EnsureUserHasRole::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // $exceptions->render(function (NotFoundHttpException $e, Request $request) {

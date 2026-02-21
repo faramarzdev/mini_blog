@@ -61,18 +61,18 @@ export default function Login() {
 
         <Button
           type="submit"
+          className="w-full"
           disabled={loading}
           children={
             loading ? (
               <>
                 <LoadingSpinner />
-                <span>Logging in...</span>
+                <span> Logging in ...</span>
               </>
             ) : (
               "Login"
             )
           }
-          className={"flex items-center justify-center gap-2"}
         />
       </form>
 
@@ -80,7 +80,7 @@ export default function Login() {
         Don't have an account?{" "}
         <Link
           to="/register"
-          className="text-indigo-600 hover:text-indigo-800 font-medium"
+          className="text-amber-600 hover:text-amber-800 font-medium"
         >
           Register here
         </Link>

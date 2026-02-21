@@ -3,6 +3,8 @@ import api from "../config/api";
 import { Link } from "react-router-dom";
 import Card from "../components/card";
 import Pagination from "../components/Pagination";
+import AlertDanger from "../components/AlertDanger";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 function CategoryList() {
   const [categories, setCategories] = useState([]);
@@ -27,18 +29,18 @@ function CategoryList() {
     fetchCategories();
   }, [page]);
 
-  if (loading) return <div>Loading categories...</div>;
+  if (loading) return <LoadingSpinner size="exl" />;
 
-  if (error) return <div>Error: {error}</div>;
+  if (error) return <AlertDanger message={error} />;
 
   return (
-    <div className="container">
-      <p className="h1 font-bold">Blog Categories</p>
+    <div>
+      <h1 className="font-extrabold text-4xl mb-8">Blog Categories</h1>
       {categories.map((category) => (
         <Card key={category.id} className="border my-3 p-4 rounded">
           <Link
             to={`/categories/${category.id}`}
-            className="text-2xl font-bold text-blue-600"
+            className="text-2xl font-bold text-amber-600"
           >
             {category.name}
           </Link>

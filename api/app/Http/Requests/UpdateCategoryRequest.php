@@ -21,7 +21,7 @@ class UpdateCategoryRequest extends FormRequest
         return [
             'name' => 'required|string|min:3|max:100',
             'slug' => [
-                'nullable',
+                'sometimes',
                 'regex:/^[a-z0-9-]+$/',
                 'max:100',
                 'unique:categories,slug',

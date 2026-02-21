@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../config/api";
 import Button from "./Button";
+import FormTextarea from "./FormTextarea";
 
 export default function PostCommentSingle({ comment }) {
   const { user, isAuthenticated } = useAuth();
@@ -31,58 +32,66 @@ export default function PostCommentSingle({ comment }) {
   };
 
   return (
-    <div className="border rounded-xl my-3 p-2">
-      <p className="text-sm">
-        <b>{comment.user.name}</b> - {comment.created_at}
-      </p>
+    <div
+      className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 rounded-2xl p-4 my-3
+     border border-amber-200 dark:border-amber-800/30 flex flex-wrap items-start gap-4"
+    >
+      <div className="w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-2xl font-bold shrink-0">
+        {comment.user.name.charAt(0) || "U"}
+      </div>
+      <div className="flex-1 min-w-0">
+        <h4 className="text-lg font-semibold text-stone-900 dark:text-stone-100 mb-1">
+          {comment.user.name || "Unknown"}
+          <span className="text-sm font-light ms-5">{comment.created_at}</span>
+        </h4>
+        <div className="text-stone-600 dark:text-stone-400 leading-relaxed">
+          {error && <p className="text-red-500 text-xs">{error}</p>}
 
-      {error && <p className="text-red-500 text-xs">{error}</p>}
-
-      {comment.id === editingId ? (
-        <div className="mt-2">
-          <textarea
-            value={editContent}
-            onChange={(e) => setEditContent(e.target.value)}
-            className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-black"
-            rows={3}
-          />
-          <div className="flex gap-2 mt-2">
-            <button
-              onClick={handleSave}
-              disabled={loading}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1 rounded-lg"
-            >
-              {loading ? "Saving..." : "Save"}
-            </button>
-            <button
-              onClick={() => {
-                setEditingId(null);
-                setError(null);
-              }}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs px-3 py-1 rounded-lg"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div>
-          <p className="text-gray-700 dark:text-gray-300 mt-1">
-            {currentContent} {/* ← Use local copy! */}
-          </p>
-          {isAuthenticated && user?.id === comment.user.id && (
-            <button
-              onClick={() => {
-                setEditingId(comment.id);
-                setEditContent(currentContent);
-              }}
-              className="text-indigo-600 hover:text-indigo-800 text-xs mt-1"
-            >
-              Edit
-            </button>
+          {comment.id === editingId ? (
+            <div className="mt-2">
+              <FormTextarea
+                value={editContent}
+                onChange={(e) => setEditContent(e.target.value)}
+              />
+              <div className="flex gap-2 mt-2">
+                <Button
+                  onClick={handleSave}
+                  disabled={loading}
+                  className="text-xs mt-1 px-2 py-0.5 shadow-sm hover:shadow-sm"
+                >
+                  {loading ? "Saving..." : "Save"}
+                </Button>
+                <Button
+                  onClick={() => {
+                    setEditingId(null);
+                    setError(null);
+                  }}
+                  className="text-xs mt-1 px-2 py-0.5 shadow-sm hover:shadow-sm"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <p className="text-gray-700 dark:text-gray-300 mt-1">
+                {currentContent} {/* ← Use local copy! */}
+              </p>
+              {isAuthenticated && user?.id === comment.user.id && (
+                <Button
+                  onClick={() => {
+                    setEditingId(comment.id);
+                    setEditContent(currentContent);
+                  }}
+                  className="text-xs mt-1 px-2 py-0.5 shadow-sm hover:shadow-sm"
+                >
+                  Edit
+                </Button>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

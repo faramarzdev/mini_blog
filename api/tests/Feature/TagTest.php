@@ -15,7 +15,7 @@ class TagTest extends TestCase
     private static $resource_structure = ['id', 'name', 'slug'];
 
     #[Test]
-    public function user_can_list_all_tags()
+    public function anyone_can_list_all_tags()
     {
         Tag::factory()->count(7)->create();
 
@@ -30,14 +30,17 @@ class TagTest extends TestCase
     }
 
     #[Test]
-    public function authenticated_user_can_create_tag()
+    public function user_with_permission_can_create_tag()
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
+
         $tag = [
             'name' => 'Technology',
         ];
 
-        $response = $this->actingAs($user, 'sanctum')->postJson(route('tags.store'), $tag);
+        $response = $this->actingAs($admin, 'sanctum')
+            ->postJson(route('tags.store'), $tag);
 
         $response->assertStatus(Response::HTTP_CREATED)
             ->assertJsonStructure(self::$resource_structure);
@@ -46,7 +49,7 @@ class TagTest extends TestCase
     }
 
     #[Test]
-    public function user_can_view_single_tag()
+    public function anyone_can_view_single_tag()
     {
         $tag = Tag::factory()->create([
             'name' => 'Specific Test',
@@ -61,7 +64,7 @@ class TagTest extends TestCase
     }
 
     #[Test]
-    public function user_can_view_a_tag_posts()
+    public function anyone_can_view_a_tag_posts()
     {
         $tag = Tag::factory()->create();
         $posts = Post::factory(5)->create([
@@ -79,14 +82,14 @@ class TagTest extends TestCase
     #[Test]
     public function user_with_permission_can_update_tag()
     {
-        $user = User::factory()->create();
-        // Todo: need to give the user permission
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
 
         $tag = Tag::factory()->create([
             'name' => 'Original Test',
         ]);
 
-        $response = $this->actingAs($user, 'sanctum')
+        $response = $this->actingAs($admin, 'sanctum')
             ->putJson(route('tags.update', ['tag' => $tag->id]), [
                 'name' => 'Updated Test',
             ]);
@@ -102,12 +105,12 @@ class TagTest extends TestCase
     #[Test]
     public function user_with_permission_can_delete_tag()
     {
-        $user = User::factory()->create();
-        // Todo: need to give the user permission
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
 
         $tag = Tag::factory()->create();
 
-        $response = $this->actingAs($user, 'sanctum')
+        $response = $this->actingAs($admin, 'sanctum')
             ->deleteJson(route('tags.destroy', ['tag' => $tag->id]));
         $response->assertStatus(Response::HTTP_NO_CONTENT);
 

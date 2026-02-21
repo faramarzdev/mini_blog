@@ -5,6 +5,7 @@ import useFormErrors from "../hooks/useFormErrors";
 import FormInput from "../components/FormInput";
 import Button from "../components/Button";
 import AuthBox from "../components/AuthBox";
+import LoadingSpinner from "../components/LoadingSpinner";
 
 function Register() {
   const [name, setName] = useState("");
@@ -87,12 +88,25 @@ function Register() {
         <Button
           type="submit"
           disabled={loading}
-          children={loading ? "Registering ..." : "Register"}
+          children={
+            loading ? (
+              <>
+                <LoadingSpinner />
+                <span> Registering ...</span>
+              </>
+            ) : (
+              "Register"
+            )
+          }
+          className="w-full mt-5"
         />
       </form>
 
       <p className="mt-4">
-        <Link to="/login">Already have an account? Login</Link>
+        Already have an account?{" "}
+        <Link to="/login" className="text-amber-600 hover:text-amber-800">
+          Login
+        </Link>
       </p>
     </AuthBox>
   );

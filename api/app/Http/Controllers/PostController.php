@@ -7,21 +7,23 @@ use App\Http\Requests\UpdatePostRequest;
 use App\Http\Resources\PostCollection;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
-use Illuminate\Http\Response;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
     public function index(Request $request)
     {
+        $perPage = $request->query('per_page', 20);
+
         $posts = Post::with(['user', 'category', 'tags'])
             ->published()
             ->latest()
             ->searchFor($request->search)
             ->filterByCategory($request->category_id)
             ->filterByTag($request->tag_id)
-            ->paginate(20);
+            ->paginate($perPage);
 
         return response()->json(
             new PostCollection($posts),
@@ -29,14 +31,24 @@ class PostController extends Controller
         );
     }
 
-    /**
-     * public function create()
-     * {
-     * // the form to create will be shown through frontend app
-     * }
-     */
+    public function adminIndex(Request $request)
+    {
+        $perPage = $request->query('per_page', 20);
+
+        $posts = Post::with(['user', 'category'])
+            ->latest()
+            ->searchFor($request->search)
+            ->paginate($perPage);
+
+        return response()->json(
+            new PostCollection($posts),
+            Response::HTTP_OK
+        );
+    }
+
     public function store(StorePostRequest $request)
     {
+        $this->authorize('create', Post::class);
         $validated = $request->validated();
         $post = $request->user()->posts()->create($validated);
 
@@ -60,12 +72,6 @@ class PostController extends Controller
         return response()->json(new PostResource($post->load(['user', 'category', 'tags'])), Response::HTTP_OK);
     }
 
-    /**
-     * public function edit(Post $post)
-     * {
-     * // the form to edit will be shown through frontend app
-     * }
-     */
     public function update(UpdatePostRequest $request, Post $post)
     {
         $this->authorize('update', $post);

@@ -7,13 +7,22 @@ use App\Models\User;
 
 class PostPolicy
 {
+    public function create(User $user): bool
+    {
+        return $user->hasAnyRole(['admin', 'editor']);
+    }
+
     public function update(User $user, Post $post): bool
     {
-        return $post->user_id === $user->id;
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return $user->hasAnyRole(['editor']) && $post->user_id === $user->id;
     }
 
     public function delete(User $user, Post $post): bool
     {
-        return $post->user_id === $user->id;
+        return $user->isAdmin();
     }
 }

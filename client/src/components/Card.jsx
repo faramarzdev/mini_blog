@@ -1,6 +1,6 @@
 export default function Card({ children, className }) {
   let baseClasses =
-    "bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 p-6 my-4 hover:shadow-md transition-shadow";
+    "group relative bg-white dark:bg-zinc-800 rounded-xl border border-stone-200 dark:border-zinc-700 overflow-hidden transition-all duration-300 my-5";
   if (className) {
     baseClasses += ` ${className}`;
   }

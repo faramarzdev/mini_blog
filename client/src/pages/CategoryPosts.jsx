@@ -34,13 +34,13 @@ function CategoryPosts() {
   }, [id]);
 
   if (loading) return <PostsLoading />;
-  if (error) return <ErrorBox message={error.message} />;
+  if (error) return <AlertDanger message={error.message} />;
 
   return (
     <>
       <h1 className="font-extrabold text-2xl">Posts for "{category.name}"</h1>
       {!posts || posts.length < 1 ? (
-        <ErrorBox message="No post for this category!" />
+        <AlertDanger message="No post for this category!" />
       ) : (
         <>
           {posts.map((post) => (

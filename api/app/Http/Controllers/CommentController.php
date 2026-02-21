@@ -26,24 +26,24 @@ class CommentController extends Controller
 
     public function store(StoreCommentRequest $request, Post $post)
     {
-        $comment = request()->user()->comments()->create([
+        $comment = $request->user()->comments()->create([
             'content' => $request->validated('content'),
             'post_id' => $post->id,
         ]);
 
-        if (request()->user()->id !== $post->user->id) {
-            $comment->load(['user', 'post.user']); // eager loading to not N+1 queries
+        if ($request->user()->id !== $post->user->id) {
+            $comment->load(['user', 'post.user']);
             Mail::to($post->user->email)->send(new CommentPostedMail($comment));
         }
 
         return response()->json(new CommentResource($comment), Response::HTTP_CREATED);
     }
 
-
     public function update(UpdateCommentRequest $request, Comment $comment)
     {
         $this->authorize('update', $comment);
         $comment->update($request->validated());
+
         return response()->json(new CommentResource($comment), Response::HTTP_OK);
     }
 

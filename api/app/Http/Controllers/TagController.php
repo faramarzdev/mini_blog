@@ -21,8 +21,7 @@ class TagController extends Controller
 
     public function store(StoreTagRequest $request)
     {
-        //  Todo: check permission
-        //      $this->authorize('create', $request);
+        $this->authorize('create', Tag::class);
         $validated = $request->validated();
         $tag = Tag::create(
             $validated
@@ -45,21 +44,16 @@ class TagController extends Controller
 
     public function update(UpdateTagRequest $request, Tag $tag)
     {
-        //  Todo: check permission
-        //      $this->authorize('update', $request);
+        $this->authorize('update', $tag);
         $validated = $request->validated();
-        $tag->update([
-            'name' => $validated['name'],
-            'slug' => $validated['slug'] ?? '',
-        ]);
+        $tag->update($validated);
 
         return response()->json(new TagResource($tag), Response::HTTP_OK);
     }
 
     public function destroy(Tag $tag)
     {
-        //  Todo: check permission
-        //      $this->authorize('destroy', $request);
+        $this->authorize('delete', $tag);
         $tag->delete();
 
         return response()->json(null, Response::HTTP_NO_CONTENT);

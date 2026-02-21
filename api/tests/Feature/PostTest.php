@@ -20,14 +20,17 @@ class PostTest extends TestCase
     private static $resourceStructure = ['id', 'title', 'content', 'published_at', 'author', 'category'];
 
     #[Test]
-    public function user_can_list_all_posts()
+    public function anyone_can_list_published_posts()
     {
-        Post::factory()->count(3)->create([
+        Post::factory()->count(5)->create([
             'is_published' => true,
+        ]);
+        Post::factory()->count(5)->create([
+            'is_published' => false,
         ]);
         $response = $this->getJson(route('posts.index'));
         $response->assertStatus(Response::HTTP_OK)
-            ->assertJsonCount(3, 'data')  // Check 3 posts in 'data' key
+            ->assertJsonCount(5, 'data')
             ->assertJsonStructure([
                 'data' => [
                     '*' => self::$resourceStructure,
@@ -36,9 +39,33 @@ class PostTest extends TestCase
     }
 
     #[Test]
-    public function authenticated_user_can_create_a_post()
+    public function admin_can_list_all_posts()
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        Post::factory()->count(5)->create();
+        Post::factory()->count(5)->create([
+            'is_published' => false,
+        ]);
+
+        $response = $this->actingAs($admin, 'sanctum')
+            ->getJson(route('admin.posts.index'));
+
+        $response->assertStatus(Response::HTTP_OK)
+            ->assertJsonCount(10, 'data')
+            ->assertJsonStructure([
+                'data' => [
+                    '*' => self::$resourceStructure,
+                ],
+            ]);
+    }
+
+    #[Test]
+    public function user_with_permission_can_create_a_post()
     {
         $user = User::factory()->create();
+        $user->role = 'editor';
 
         $postData = [
             'title' => 'My First Blog Post',
@@ -59,6 +86,7 @@ class PostTest extends TestCase
     public function can_create_a_post_with_tags()
     {
         $user = User::factory()->create();
+        $user->role = 'editor';
         Tag::factory(5)->create();
 
         $postData = [
@@ -82,7 +110,7 @@ class PostTest extends TestCase
     }
 
     #[Test]
-    public function unauthenticated_user_cant_create_a_post()
+    public function visitor_cant_create_a_post()
     {
         $postData = [
             'title' => 'My First Blog Post',
@@ -95,7 +123,22 @@ class PostTest extends TestCase
     }
 
     #[Test]
-    public function user_can_view_a_single_post()
+    public function user_without_permission_cant_create_a_post()
+    {
+        $user = User::factory()->create();
+        $postData = [
+            'title' => 'My First Blog Post',
+            'content' => 'This is the content of my first blog post.',
+        ];
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->postJson(route('posts.store'), $postData);
+
+        $response->assertStatus(Response::HTTP_FORBIDDEN);
+    }
+
+    #[Test]
+    public function anyone_can_view_a_single_post()
     {
         $post = Post::factory()->create([
             'title' => 'Specific Test Title',  // Known data for assertion
@@ -111,9 +154,10 @@ class PostTest extends TestCase
     }
 
     #[Test]
-    public function authenticated_user_can_update_their_post()
+    public function user_with_permission_can_update_their_post()
     {
         $user = User::factory()->create();
+        $user->role = 'editor';
 
         $post = Post::factory()->create([
             'user_id' => $user->id,
@@ -137,49 +181,53 @@ class PostTest extends TestCase
     }
 
     #[Test]
-    public function authenticated_user_can_delete_their_post()
+    public function only_admin_can_delete_posts()
     {
-        $user = User::factory()->create();
+        $editor = User::factory()->create();
+        $editor->role = 'editor';
 
-        $post = Post::factory()->create([
-            'user_id' => $user->id,
-        ]);
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
 
-        $response = $this->actingAs($user, 'sanctum')
+        $post = Post::factory()->create();
+
+        $response = $this->actingAs($editor, 'sanctum')
             ->deleteJson(route('posts.destroy', $post->id));
+        $response->assertStatus(Response::HTTP_FORBIDDEN);
+        $this->assertDatabaseHas('posts', ['id' => $post->id]);
 
+        $response = $this->actingAs($admin, 'sanctum')
+            ->deleteJson(route('posts.destroy', $post->id));
         $response->assertStatus(Response::HTTP_NO_CONTENT);
-        $this->assertDatabaseMissing('posts', [
-            'id' => $post->id,
-        ]);
+        $this->assertDatabaseMissing('posts', ['id' => $post->id]);
     }
 
     #[Test]
-    public function user_cannot_update_another_users_post()
+    public function editor_cannot_update_others_post()
     {
-        $user = User::factory()->create();
-
         $post = Post::factory()->create([
-            'user_id' => $user->id,
             'title' => 'Original Title',
             'content' => 'Original Content',
         ]);
 
-        $newUser = User::factory()->create();
+        $editor = User::factory()->create();
+        $editor->role = 'editor';
 
-        $response = $this->actingAs($newUser, 'sanctum')
+        $response = $this->actingAs($editor, 'sanctum')
             ->putJson(route('posts.update', $post->id), [
                 'title' => 'New Title',
                 'content' => 'New Content',
             ]);
 
         $response->assertStatus(Response::HTTP_FORBIDDEN);
+        $this->assertDatabaseHas('posts', ['id' => $post->id]);
     }
 
     #[Test]
     public function creating_post_requires_title()
     {
         $user = User::factory()->create();
+        $user->role = 'admin';
 
         $postData = [
             'title' => '',
@@ -197,6 +245,7 @@ class PostTest extends TestCase
     public function creating_post_requires_content()
     {
         $user = User::factory()->create();
+        $user->role = 'admin';
 
         $postData = [
             'title' => fake()->text(200),
@@ -214,6 +263,7 @@ class PostTest extends TestCase
     public function title_cannot_exceed_255_characters()
     {
         $user = User::factory()->create();
+        $user->role = 'admin';
 
         $postData = [
             'title' => str_repeat('a', 256),
@@ -231,6 +281,7 @@ class PostTest extends TestCase
     public function updating_post_validates_data()
     {
         $user = User::factory()->create();
+        $user->role = 'admin';
 
         $post = Post::factory()->create([
             'user_id' => $user->id,
@@ -258,9 +309,10 @@ class PostTest extends TestCase
     }
 
     #[Test]
-    public function authenticated_user_can_update_category()
+    public function user_with_permission_can_update_category()
     {
         $user = User::factory()->create();
+        $user->role = 'admin';
         $oldCategory = Category::factory()->create();
         $newCategory = Category::factory()->create();
         $post = Post::factory()->create([
@@ -289,9 +341,11 @@ class PostTest extends TestCase
     }
 
     #[Test]
-    public function authenticated_user_can_update_tags()
+    public function user_with_permission_can_update_tags()
     {
         $user = User::factory()->create();
+        $user->role = 'admin';
+
         $post = Post::factory()->create([
             'user_id' => $user->id,
             'title' => 'Original Title',
@@ -341,17 +395,10 @@ class PostTest extends TestCase
         $this->assertDatabaseCount('posts', 5);
         $this->assertDatabaseCount('categories', 1);
         $category->delete();
-        $this->assertDatabaseEmpty('categories');
         $this->assertDatabaseCount('posts', 5);
+        $this->assertDatabaseEmpty('categories');
     }
 
-    /*
-    Can a post be attached to tags?
-    Are invalid category IDs rejected?
-    Are duplicates prevented?
-    Are tags synced correctly?
-    Are authorization rules respected?
-     */
     #[Test]
     public function can_attach_tags_to_a_post()
     {
@@ -370,13 +417,19 @@ class PostTest extends TestCase
     #[Test]
     public function can_detach_tags_to_a_post()
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
         $tags = Tag::factory(3)->create();
-        $post = Post::factory()->create(['user_id' => $user->id]);
 
+        $post = Post::factory()->create();
         $post->tags()->attach($tags->pluck('id')->toArray());
-        $post->tags()->detach($tags->pluck('id')->toArray());
-        $response = $this->getjson(route('posts.show', ['post' => $post->id]));
+
+        $this->assertDatabaseCount('post_tag', 3);
+
+        $response = $this->actingAs($admin, 'sanctum')
+            ->putJson(route('posts.update', $post->id), [
+                'tags' => [],
+            ]);
         $response->assertStatus(Response::HTTP_OK);
 
         $this->assertDatabaseEmpty('post_tag');
@@ -386,15 +439,18 @@ class PostTest extends TestCase
     public function cant_attach_duplicate_tags_to_a_post()
     {
         $user = User::factory()->create();
+        $user->role = 'admin';
+
         $tags = Tag::factory()->create();
         $post = Post::factory()->create(['user_id' => $user->id]);
-
         $post->tags()->attach($tags->pluck('id')->toArray());
-        try {
-            $post->tags()->attach($tags->pluck('id')->toArray());
-        } catch (\Exception $e) {
-            //
-        }
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->putJson(route('posts.update', $post->id), [
+                'tags' => $tags->pluck('id')->toArray(),
+            ]);
+        $response->assertStatus(Response::HTTP_OK);
+
         $this->assertDatabaseCount('post_tag', 1);
     }
 
@@ -402,6 +458,7 @@ class PostTest extends TestCase
     public function post_creation_can_have_image()
     {
         $user = User::factory()->create();
+        $user->role = 'admin';
 
         Storage::fake('public');
         $file = UploadedFile::fake()->image('post.jpg', 350, 350);
@@ -431,6 +488,7 @@ class PostTest extends TestCase
         Storage::fake('public');
 
         $user = User::factory()->create();
+        $user->role = 'admin';
 
         $post = Post::factory()->create([
             'user_id' => $user->id,
@@ -486,7 +544,7 @@ class PostTest extends TestCase
             [
                 'title' => 'Specific Title',
                 'content' => 'This is the specific content.',
-            ]
+            ],
         ];
         foreach ($posts as $post) {
             Post::factory()->create([...$post, 'is_published' => true]);
@@ -501,8 +559,8 @@ class PostTest extends TestCase
                     [
                         'title' => 'Specific Title',
                         'content' => 'This is the specific content.',
-                    ]
-                ]
+                    ],
+                ],
             ]);
         $response = $this->getJson(route('posts.index').'/?search=blog');
         $response->assertStatus(Response::HTTP_OK)
@@ -528,7 +586,7 @@ class PostTest extends TestCase
             [
                 'title' => 'Forth Title',
                 'content' => 'This is the specific content.',
-            ]
+            ],
         ];
         foreach ($posts as $post) {
             Post::factory()->create([...$post, 'is_published' => true]);
@@ -543,8 +601,8 @@ class PostTest extends TestCase
                     [
                         'title' => 'Forth Title',
                         'content' => 'This is the specific content.',
-                    ]
-                ]
+                    ],
+                ],
             ]);
         $response = $this->getJson(route('posts.index').'/?search=blog');
         $response->assertStatus(Response::HTTP_OK)
@@ -561,11 +619,11 @@ class PostTest extends TestCase
         // Create 3 posts for category1, 2 for category2
         Post::factory()->count(3)->create([
             'is_published' => true,
-            'category_id' => $category1->id
+            'category_id' => $category1->id,
         ]);
         Post::factory()->count(2)->create([
             'is_published' => true,
-            'category_id' => $category2->id
+            'category_id' => $category2->id,
         ]);
 
         // Filter by category1 - should get 3 posts
@@ -574,8 +632,8 @@ class PostTest extends TestCase
             ->assertJsonCount(3, 'data')
             ->assertJson([
                 'data' => [
-                    ['category' => ['id' => $category1->id]]
-                ]
+                    ['category' => ['id' => $category1->id]],
+                ],
             ]);
 
         // Filter by category2 - should get 2 posts
@@ -592,11 +650,11 @@ class PostTest extends TestCase
 
         // Create 3 posts for tag1
         $posts1 = Post::factory()->count(3)->create(['is_published' => true]);
-        $posts1->each(fn($post) => $post->tags()->attach($tag1->id));
+        $posts1->each(fn ($post) => $post->tags()->attach($tag1->id));
 
         // Create 2 posts for tag2
         $posts2 = Post::factory()->count(2)->create(['is_published' => true]);
-        $posts2->each(fn($post) => $post->tags()->attach($tag2->id));
+        $posts2->each(fn ($post) => $post->tags()->attach($tag2->id));
 
         // Filter by tag1 - should get 3 posts
         $response = $this->getJson(route('posts.index')."?tag_id={$tag1->id}");
@@ -644,7 +702,7 @@ class PostTest extends TestCase
         $response->assertStatus(Response::HTTP_OK)
             ->assertJsonCount(1, 'data')
             ->assertJson([
-                'data' => [['id' => $matchingPost->id]]
+                'data' => [['id' => $matchingPost->id]],
             ]);
     }
 }

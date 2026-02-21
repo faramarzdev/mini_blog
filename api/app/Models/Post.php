@@ -37,7 +37,7 @@ class Post extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function comments(): hasMany
+    public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
     }
@@ -54,17 +54,18 @@ class Post extends Model
 
     public function scopePublished($query)
     {
-        $query->where('is_published', true);
+        return $query->where('is_published', true);
     }
 
     public function scopeSearchFor($query, $keyword)
     {
-        if ($keyword){
+        if ($keyword) {
             $query->where(function ($query) use ($keyword) {
-            $query->where('title', 'LIKE', '%'.$keyword.'%')
-                ->orWhere('content', 'LIKE', '%'.$keyword.'%');
-        });
+                $query->where('title', 'LIKE', '%'.$keyword.'%')
+                    ->orWhere('content', 'LIKE', '%'.$keyword.'%');
+            });
         }
+
         return $query;
     }
 
@@ -73,14 +74,16 @@ class Post extends Model
         if ($categoryId && is_numeric($categoryId)) {
             $query->where('category_id', $categoryId);
         }
+
         return $query;
     }
 
     public function scopeFilterByTag($query, $tagId)
     {
         if ($tagId && is_numeric($tagId)) {
-            $query->whereHas('tags', fn($q) => $q->where('tags.id', $tagId));
+            $query->whereHas('tags', fn ($q) => $q->where('tags.id', $tagId));
         }
+
         return $query;
     }
 
