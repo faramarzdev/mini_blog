@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import PostDelete from "./PostDelete";
 
-export default function PostsTable({ posts }) {
+export default function PostsTable({ posts, reloadPosts }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full">
@@ -53,6 +53,7 @@ export default function PostsTable({ posts }) {
                   </Link>
                   <PostDelete
                     id={post.id}
+                    reloadPosts={reloadPosts}
                     btnClasses="text-sm text-red-400 hover:text-red-500 transition-colors"
                   />
                 </td>

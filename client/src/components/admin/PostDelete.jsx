@@ -4,7 +4,7 @@ import Button from "./Button";
 import AlertDanger from "../AlertDanger";
 import { Navigate, useNavigate } from "react-router-dom";
 
-export default function PostDelete({ id, btnClasses }) {
+export default function PostDelete({ id, btnClasses, reloadPosts }) {
   const [deleting, setDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [error, setError] = useState(null);
@@ -15,6 +15,7 @@ export default function PostDelete({ id, btnClasses }) {
     try {
       await api.delete(`/posts/${id}`);
       setShowDeleteConfirm(false);
+      reloadPosts()
       navigate("/admin/posts", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Failed to delete post");

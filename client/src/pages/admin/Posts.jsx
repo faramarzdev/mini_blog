@@ -19,22 +19,28 @@ export default function Posts() {
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const loadStats = async () => {
-      setLoading(true);
-      try {
-        const response = await api.get(`/admin/posts/?page=${page}`);
-        setPosts(response.data.data);
-        setMeta(response.data.meta);
-        setLoading(false);
-        setSearchParams(`?page=${page}`);
-      } catch (err) {
-        setError(err.message);
-        setLoading(false);
-      }
-    };
+  const loadPosts = async () => {
+    setLoading(true);
+    try {
+      const response = await api.get(`/admin/posts/?page=${page}`);
+      setPosts(response.data.data);
+      setMeta(response.data.meta);
+      setLoading(false);
+      setSearchParams(`?page=${page}`);
+    } catch (err) {
+      setError(err.message);
+      setLoading(false);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    loadStats();
+  const reloadPosts = () => {
+    loadPosts();
+  };
+
+  useEffect(() => {
+    loadPosts();
   }, [page]);
 
   if (loading) return <LoadingSpinner size="xl" />;
@@ -47,7 +53,7 @@ export default function Posts() {
         description="All Posts"
         action={<Button to="/admin/posts/create">New Post</Button>}
       />
-      <PostsTable posts={posts} />
+      <PostsTable posts={posts} reloadPosts={reloadPosts}/>
       <Pagination meta={meta} onPageChange={setPage} loading={loading} />
     </>
   );
