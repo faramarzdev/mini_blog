@@ -24,6 +24,8 @@ class StorePostRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
+            'is_published' => ['sometimes', 'boolean'],
+            'published_at' => ['sometimes', 'date'],
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
             'tags' => ['sometimes', 'array'],
             'tags.*' => ['exists:tags,id'],

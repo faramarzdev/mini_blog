@@ -6,6 +6,7 @@ import StatCard from "../../components/admin/StatCard";
 import { Link } from "react-router-dom";
 import PostsTable from "../../components/admin/PostsTable";
 import AlertDanger from "../../components/AlertDanger";
+import Button from "../../components/admin/Button";
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
@@ -133,14 +134,7 @@ export default function Dashboard() {
       <ContentCard
         title="Recent Posts"
         description="Latest published articles"
-        action={
-          <Link
-            to="/admin/posts/create"
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 dark:bg-blue-500 rounded-lg hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors"
-          >
-            New Post
-          </Link>
-        }
+        action={<Button to="/admin/posts/create">New Post</Button>}
       >
         <PostsTable posts={recentPosts} />
       </ContentCard>

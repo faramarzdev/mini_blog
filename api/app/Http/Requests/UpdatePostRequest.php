@@ -26,6 +26,7 @@ class UpdatePostRequest extends FormRequest
             'content' => ['sometimes', 'required', 'string'],
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
             'is_published' => ['sometimes', 'boolean'],
+            'published_at' => ['sometimes', 'date'],
             'tags' => ['sometimes', 'array'],
             'tags.*' => ['exists:tags,id'],
             'image' => [

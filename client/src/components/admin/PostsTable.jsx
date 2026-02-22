@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import PostDelete from "./PostDelete";
 
 export default function PostsTable({ posts }) {
   return (
@@ -43,13 +44,17 @@ export default function PostsTable({ posts }) {
 
                   {post.published_at}
                 </td>
-                <td className="py-3 pr-4">
+                <td className="py-3 pr-4 space-x-3">
                   <Link
                     to={`/admin/posts/${post.id}`}
                     className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                   >
                     Edit
                   </Link>
+                  <PostDelete
+                    id={post.id}
+                    btnClasses="text-sm text-red-400 hover:text-red-500 transition-colors"
+                  />
                 </td>
               </tr>
             ))

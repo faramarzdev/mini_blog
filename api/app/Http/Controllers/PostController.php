@@ -19,7 +19,7 @@ class PostController extends Controller
 
         $posts = Post::with(['user', 'category', 'tags'])
             ->published()
-            ->latest()
+            ->latest('published_at')
             ->searchFor($request->search)
             ->filterByCategory($request->category_id)
             ->filterByTag($request->tag_id)
@@ -36,7 +36,7 @@ class PostController extends Controller
         $perPage = $request->query('per_page', 20);
 
         $posts = Post::with(['user', 'category'])
-            ->latest()
+            ->latest('published_at')
             ->searchFor($request->search)
             ->paginate($perPage);
 

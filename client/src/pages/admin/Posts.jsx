@@ -7,6 +7,7 @@ import Pagination from "../../components/Pagination";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import AlertDanger from "../../components/AlertDanger";
 import { useSearchParams } from "react-router-dom";
+import Button from "../../components/admin/Button";
 
 export default function Posts() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -44,14 +45,7 @@ export default function Posts() {
       <TitleBar
         title="Posts"
         description="All Posts"
-        action={
-          <Link
-            to="/admin/posts/create"
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 dark:bg-blue-500 rounded-lg hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors"
-          >
-            New Post
-          </Link>
-        }
+        action={<Button to="/admin/posts/create">New Post</Button>}
       />
       <PostsTable posts={posts} />
       <Pagination meta={meta} onPageChange={setPage} loading={loading} />

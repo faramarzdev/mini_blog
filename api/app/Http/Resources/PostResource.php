@@ -22,7 +22,7 @@ class PostResource extends JsonResource
             'author' => new UserResource($this->whenLoaded('user')),
             'category' => new CategoryResource($this->whenLoaded('category')),
             'tags' => TagResource::collection($this->whenLoaded('tags')),
-            'featured_image' => $this->featured_image,
+            'featured_image_url' => $this->featuredImageUrl(),
             'is_published' => $this->is_published,
         ];
     }

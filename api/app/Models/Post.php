@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Post extends Model
@@ -81,7 +83,7 @@ class Post extends Model
     public function scopeFilterByTag($query, $tagId)
     {
         if ($tagId && is_numeric($tagId)) {
-            $query->whereHas('tags', fn ($q) => $q->where('tags.id', $tagId));
+            $query->whereHas('tags', fn($q) => $q->where('tags.id', $tagId));
         }
 
         return $query;
@@ -95,6 +97,20 @@ class Post extends Model
             if (empty($post->slug)) {
                 $post->slug = Str::slug($post->title);
             }
+            if (empty($post->published_at)) {
+                $post->published_at = Carbon::now();
+            }
         });
+    }
+
+    /**
+     * Get the full URL to the post's featured image.
+     * Returns null if no image is set. Used in PostResource
+     */
+    public function featuredImageUrl(): string|null
+    {
+        return $this->featured_image
+            ? Storage::disk('public')->url($this->featured_image)
+            : null;
     }
 }
