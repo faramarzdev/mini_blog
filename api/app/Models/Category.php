@@ -39,5 +39,10 @@ class Category extends Model
                 $post->slug = Str::slug($post->name);
             }
         });
+        static::updating(function ($post) {
+            if (empty($post->slug)) {
+                $post->slug = Str::slug($post->name);
+            }
+        });
     }
 }
