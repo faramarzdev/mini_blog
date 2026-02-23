@@ -19,10 +19,8 @@ import AdminDashboard from "../pages/admin/Dashboard";
 import AdminPosts from "../pages/admin/Posts";
 import AdminPostsCreate from "../pages/admin/PostsCreate";
 import AdminPostsEdit from "../pages/admin/PostsEdit";
+import AdminCategories from "../pages/admin/Categories";
 
-const AdminCategories = () => (
-  <div className="p-6 text-xl font-semibold">Manage Categories</div>
-);
 const AdminUsers = () => (
   <div className="p-6 text-xl font-semibold">Manage Users</div>
 );
