@@ -20,6 +20,7 @@ import AdminPosts from "../pages/admin/Posts";
 import AdminPostsCreate from "../pages/admin/PostsCreate";
 import AdminPostsEdit from "../pages/admin/PostsEdit";
 import AdminCategories from "../pages/admin/Categories";
+import AdminTags from "../pages/admin/Tags";
 
 const AdminUsers = () => (
   <div className="p-6 text-xl font-semibold">Manage Users</div>
@@ -97,14 +98,8 @@ export default function AppRoutes() {
         <Route path="posts" element={<AdminPosts />} />
         <Route path="posts/create" element={<AdminPostsCreate />} />
         <Route path="posts/:id" element={<AdminPostsEdit />} />
-        <Route
-          path="categories"
-          element={
-            <RequireRole roles={["admin"]}>
-              <AdminCategories />
-            </RequireRole>
-          }
-        />
+        <Route path="categories" element={<AdminCategories />} />
+        <Route path="tags" element={<AdminTags />} />
         <Route
           path="users"
           element={
