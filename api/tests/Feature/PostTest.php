@@ -479,7 +479,10 @@ class PostTest extends TestCase
 
         $postData['user_id'] = $user->id;
         $this->assertDatabaseHas('posts', $postData);
-        Storage::disk('public')->assertExists($response->json('featured_image'));
+
+        $imageUrl = $response->json('featured_image_url');
+        $storedPath = str_replace('/storage/', '', $imageUrl); // strips the URL prefix
+        Storage::disk('public')->assertExists($storedPath);
     }
 
     #[Test]
@@ -500,7 +503,9 @@ class PostTest extends TestCase
         $oldPath = $oldFile->store('posts', 'public');
         $post->update(['featured_image' => $oldPath]);
 
-        Storage::disk('public')->assertExists($oldPath);
+        $oldStoredPath = str_replace('/storage/', '', $oldPath); // strips the URL prefix
+        Storage::disk('public')->assertExists($oldStoredPath);
+
 
         $newFile = UploadedFile::fake()->image('post.jpg', 350, 350);
         $updated_post = [
@@ -513,16 +518,20 @@ class PostTest extends TestCase
 
         $response->assertStatus(Response::HTTP_OK);
 
-        Storage::disk('public')->assertMissing($oldPath);
+        Storage::disk('public')->assertMissing($oldStoredPath);
 
-        $newPath = $response->json('featured_image');
-        Storage::disk('public')->assertExists($newPath);
+        $imageUrl = $response->json('featured_image_url');
+        $storedPath = str_replace('/storage/', '', $imageUrl); // strips the URL prefix
+        Storage::disk('public')->assertExists($storedPath);
 
         $this->assertDatabaseHas('posts', [
             'id' => $post->id,
             'title' => 'New Title',
-            'featured_image' => $newPath,
+            'featured_image' => $storedPath,
         ]);
+
+        $expectedPathPattern = '/posts\/\d{4}\/\d{2}\/.*\.jpg$/';
+        $this->assertMatchesRegularExpression($expectedPathPattern, $imageUrl);
     }
 
     #[Test]
@@ -650,11 +659,11 @@ class PostTest extends TestCase
 
         // Create 3 posts for tag1
         $posts1 = Post::factory()->count(3)->create(['is_published' => true]);
-        $posts1->each(fn ($post) => $post->tags()->attach($tag1->id));
+        $posts1->each(fn($post) => $post->tags()->attach($tag1->id));
 
         // Create 2 posts for tag2
         $posts2 = Post::factory()->count(2)->create(['is_published' => true]);
-        $posts2->each(fn ($post) => $post->tags()->attach($tag2->id));
+        $posts2->each(fn($post) => $post->tags()->attach($tag2->id));
 
         // Filter by tag1 - should get 3 posts
         $response = $this->getJson(route('posts.index')."?tag_id={$tag1->id}");

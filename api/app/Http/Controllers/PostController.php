@@ -86,7 +86,7 @@ class PostController extends Controller
             if ($post->featured_image) {
                 Storage::disk('public')->delete($post->featured_image);
             }
-            $date = $post->created_at->format('\Y\m');
+            $date = $post->created_at->format('/Y/m');
             $path = $request->file('image')->store('posts'.$date, 'public');
             $post->update([
                 'featured_image' => $path,
