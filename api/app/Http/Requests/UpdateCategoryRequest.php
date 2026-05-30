@@ -21,7 +21,7 @@ class UpdateCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required','string','min:3','max:100'],
+            'name' => ['required', 'string', 'min:3', 'max:100'],
             'slug' => [
                 'sometimes',
                 'nullable',
@@ -29,7 +29,7 @@ class UpdateCategoryRequest extends FormRequest
                 'max:100',
                 Rule::unique(Category::class)->ignore($this->slug, 'slug'),
             ],
-            'description' => ['string','max:500'],
+            'description' => ['string', 'max:500'],
 
         ];
     }

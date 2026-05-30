@@ -83,7 +83,7 @@ class Post extends Model
     public function scopeFilterByTag($query, $tagId)
     {
         if ($tagId && is_numeric($tagId)) {
-            $query->whereHas('tags', fn($q) => $q->where('tags.id', $tagId));
+            $query->whereHas('tags', fn ($q) => $q->where('tags.id', $tagId));
         }
 
         return $query;
@@ -107,7 +107,7 @@ class Post extends Model
      * Get the full URL to the post's featured image.
      * Returns null if no image is set. Used in PostResource
      */
-    public function featuredImageUrl(): string|null
+    public function featuredImageUrl(): ?string
     {
         return $this->featured_image
             ? Storage::disk('public')->url($this->featured_image)

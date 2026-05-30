@@ -506,7 +506,6 @@ class PostTest extends TestCase
         $oldStoredPath = str_replace('/storage/', '', $oldPath); // strips the URL prefix
         Storage::disk('public')->assertExists($oldStoredPath);
 
-
         $newFile = UploadedFile::fake()->image('post.jpg', 350, 350);
         $updated_post = [
             'title' => 'New Title',
@@ -659,11 +658,11 @@ class PostTest extends TestCase
 
         // Create 3 posts for tag1
         $posts1 = Post::factory()->count(3)->create(['is_published' => true]);
-        $posts1->each(fn($post) => $post->tags()->attach($tag1->id));
+        $posts1->each(fn ($post) => $post->tags()->attach($tag1->id));
 
         // Create 2 posts for tag2
         $posts2 = Post::factory()->count(2)->create(['is_published' => true]);
-        $posts2->each(fn($post) => $post->tags()->attach($tag2->id));
+        $posts2->each(fn ($post) => $post->tags()->attach($tag2->id));
 
         // Filter by tag1 - should get 3 posts
         $response = $this->getJson(route('posts.index')."?tag_id={$tag1->id}");

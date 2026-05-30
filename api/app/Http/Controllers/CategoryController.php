@@ -9,17 +9,17 @@ use App\Http\Resources\CategoryResource;
 use App\Http\Resources\PostCollection;
 use App\Models\Category;
 use App\Models\Post;
-use Illuminate\Http\Response;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class CategoryController extends Controller
 {
     public function index(Request $request)
     {
         $perPage = 20;
-        if($request->has('per_page')) {
+        if ($request->has('per_page')) {
             $requestedPerPage = $request->input('per_page');
-            if($requestedPerPage < 200 && $requestedPerPage >= 3) {
+            if ($requestedPerPage < 200 && $requestedPerPage >= 3) {
                 $perPage = $requestedPerPage;
             }
         }

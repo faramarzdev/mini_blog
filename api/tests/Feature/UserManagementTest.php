@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 class UserManagementTest extends TestCase
 {
-    use WithFaker, RefreshDatabase;
+    use RefreshDatabase, WithFaker;
 
     #[Test]
     public function users_cant_get_users_list()

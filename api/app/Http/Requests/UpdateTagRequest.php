@@ -18,7 +18,7 @@ class UpdateTagRequest extends FormRequest
         return [
             'name' => [
                 'required', 'string', 'min:3', 'max:100',
-                Rule::unique(Tag::class)->ignore($this->name, 'name')
+                Rule::unique(Tag::class)->ignore($this->name, 'name'),
             ],
             'slug' => [
                 'sometimes',
