@@ -46,7 +46,8 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::middleware('role:admin')->group(function () {
-            Route::patch('users/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
+            Route::patch('admin/users/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
+            Route::get('admin/users', [UserController::class, 'index'])->name('admin.users.index');
         });
 
     });

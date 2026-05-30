@@ -21,10 +21,7 @@ import AdminPostsCreate from "../pages/admin/PostsCreate";
 import AdminPostsEdit from "../pages/admin/PostsEdit";
 import AdminCategories from "../pages/admin/Categories";
 import AdminTags from "../pages/admin/Tags";
-
-const AdminUsers = () => (
-  <div className="p-6 text-xl font-semibold">Manage Users</div>
-);
+import AdminUsers from "../pages/admin/Users";
 
 // ---------------------------------------------------------------------------
 // Guard: RequireAuth

@@ -34,6 +34,27 @@ class User extends Authenticatable
         ];
     }
 
+    public function scopeSearchFor($query, $keyword)
+    {
+        if ($keyword) {
+            $query->where(function ($query) use ($keyword) {
+                $query->where('name', 'LIKE', '%'.$keyword.'%')
+                    ->orWhere('email', 'LIKE', '%'.$keyword.'%');
+            });
+        }
+
+        return $query;
+    }
+
+    public function scopeFilterByRole($query, $role)
+    {
+        if ($role && in_array($role, ['admin', 'editor', 'user'])) {
+            $query->where('role', $role);
+        }
+
+        return $query;
+    }
+
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class);

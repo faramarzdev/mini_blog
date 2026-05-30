@@ -3,6 +3,7 @@ import api from "../../config/api";
 import Button from "./Button";
 import AlertDanger from "../AlertDanger";
 import { Navigate, useNavigate } from "react-router-dom";
+import Modal from "./Modal";
 
 export default function PostDelete({ id, btnClasses, reloadPosts }) {
   const [deleting, setDeleting] = useState(false);
@@ -15,7 +16,7 @@ export default function PostDelete({ id, btnClasses, reloadPosts }) {
     try {
       await api.delete(`/posts/${id}`);
       setShowDeleteConfirm(false);
-      reloadPosts()
+      reloadPosts();
       navigate("/admin/posts", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Failed to delete post");
@@ -37,12 +38,12 @@ export default function PostDelete({ id, btnClasses, reloadPosts }) {
 
       {/* Delete confirmation modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 max-w-md">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
-              Delete this post?
-            </h3>
-
+        <>
+          <Modal
+            title="Delete this post?"
+            isOpen={showDeleteConfirm}
+            onClose={() => setShowDeleteConfirm(false)}
+          >
             {error && <AlertDanger message={error} />}
 
             <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
@@ -66,8 +67,8 @@ export default function PostDelete({ id, btnClasses, reloadPosts }) {
                 Cancel
               </Button>
             </div>
-          </div>
-        </div>
+          </Modal>
+        </>
       )}
     </>
   );

@@ -14,11 +14,14 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return [
+        $toReturn = [
             'id' => $this->id,
             'name' => $this->name,
-            'email' => $this->when($request->user()?->id === $this->id, $this->email),
-            'role' => $this->when($request->user()?->id === $this->id, $this->role),
+            'role' => $this->role
         ];
+        if($request->user()?->id === $this->id || $request->user()?->role === 'admin'){
+            $toReturn['email'] = $this->email;
+        }
+        return $toReturn;
     }
 }
